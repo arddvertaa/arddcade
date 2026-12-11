@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🎮 Pixel Arcade — Mini Game Hub</title>
+
+<!-- ═══ PWA ═══ -->
+<link rel="manifest" href="manifest.json"/>
+<meta name="theme-color" content="#00d4ff"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Pixel Ardcade"/>
+
+<!-- Open Graph / Social -->
+<meta name="description" content="14 game seru: Click Speed, Memory, Tetris, Sudoku & lebih! Kumpulkan achievement, cetak skor terbaik."/>
+<meta property="og:title" content="Pixel Ardcade — Mini Game Hub"/>
+<meta property="og:description" content="14 game arcade di browser. Main offline, install ke home screen!"/>
+<meta property="og:type" content="website"/>
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png"/>
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png"/>
+<link rel="apple-touch-icon" sizes="128x128" href="icons/icon-128.png"/>
+<link rel="icon" type="image/png" sizes="96x96" href="icons/icon-96.png"/>
+<link rel="icon" type="image/png" sizes="72x72" href="icons/icon-72.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="enhancements.css">
+<style>
+:root{--bg-deep:#080810;--bg-card:#0d0d1a;--bg-card2:#0a0a18;--grid-line:rgba(100,120,255,0.07);--neon-blue:#00d4ff;--neon-pink:#ff2d78;--neon-green:#00ff9d;--neon-yellow:#ffe600;--neon-purple:#b44fff;--neon-orange:#ff6b00;--neon-red:#ff3333;--text-primary:#e8eeff;--text-muted:#6b7aab;--text-dim:#3a4060;--border-subtle:rgba(100,120,255,0.15);--font-pixel:'Press Start 2P',monospace;--font-display:'Orbitron',sans-serif;--font-body:'Rajdhani',sans-serif;--radius-card:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-deep);color:var(--text-primary);font-family:var(--font-body);font-size:16px;line-height:1.6;overflow-x:hidden;min-height:100vh}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px)}
+#particles-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+#confetti-canvas{position:fixed;inset:0;z-index:9999;pointer-events:none}
+
+/* HEADER */
+.site-header{position:sticky;top:0;z-index:100;background:rgba(8,8,16,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-subtle)}
+.header-inner{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:900;font-size:clamp(0.9rem,2.5vw,1.4rem);letter-spacing:2px}
+.logo-icon{font-size:1.8rem}.logo-text .accent{color:var(--neon-blue)}
+.header-right{display:flex;align-items:center;gap:12px}
+.header-score-badge{display:flex;flex-direction:column;align-items:flex-end;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:6px 14px}
+.badge-label{font-size:0.45rem;font-family:var(--font-pixel);color:var(--neon-blue);letter-spacing:1px}
+.badge-value{font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--neon-yellow)}
+.username-btn{background:rgba(180,79,255,0.1);border:1px solid rgba(180,79,255,0.3);color:var(--neon-purple);font-family:var(--font-pixel);font-size:0.4rem;padding:8px 12px;border-radius:8px;cursor:pointer;letter-spacing:1px;transition:all 0.2s}
+.username-btn:hover{background:rgba(180,79,255,0.2);box-shadow:0 0 15px rgba(180,79,255,0.3)}
+.header-ticker{background:linear-gradient(90deg,var(--neon-pink),var(--neon-blue),var(--neon-green),var(--neon-yellow));background-size:400% 100%;animation:tickerBg 4s linear infinite;padding:4px 0;overflow:hidden}
+.header-ticker span{display:inline-block;font-family:var(--font-pixel);font-size:0.45rem;color:#000;white-space:nowrap;letter-spacing:1px;animation:ticker 30s linear infinite}
+@keyframes ticker{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+@keyframes tickerBg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+
+/* HERO */
+.hero{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:80px 24px 60px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.hero-content{flex:1}
+.hero-sub{font-family:var(--font-pixel);font-size:0.6rem;color:var(--neon-green);letter-spacing:3px;margin-bottom:16px;animation:blink 1s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hero-title{font-family:var(--font-display);font-weight:900;font-size:clamp(2.5rem,7vw,5rem);line-height:1.05;letter-spacing:4px;margin-bottom:24px}
+.accent-text{color:var(--neon-blue)}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;height:100%}
+.glitch::before{color:var(--neon-pink);z-index:-1;animation:glitch1 3s infinite}
+.glitch::after{color:var(--neon-blue);z-index:-2;animation:glitch2 3s infinite}
+@keyframes glitch1{0%,90%,100%{clip-path:none;transform:none}92%{clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);transform:translate(-3px,0)}94%{clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);transform:translate(3px,0)}96%{clip-path:none;transform:none}}
+@keyframes glitch2{0%,88%,100%{clip-path:none;transform:none}90%{clip-path:polygon(0 40%,100% 40%,100% 60%,0 60%);transform:translate(2px,0)}95%{clip-path:none;transform:none}}
+.hero-desc{font-size:1.15rem;font-weight:600;color:var(--text-muted);margin-bottom:32px;max-width:500px}
+.coin-animation{display:flex;align-items:center;gap:12px}
+.coin{font-size:1.8rem;animation:coinSpin 1.5s linear infinite;display:inline-block}
+@keyframes coinSpin{0%,100%{transform:rotateY(0deg)}50%{transform:rotateY(90deg) scaleX(0.1)}}
+.coin-text{font-family:var(--font-pixel);font-size:0.5rem;color:var(--neon-yellow);letter-spacing:2px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero-deco{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:300px;height:300px;position:relative}
+.pixel-character{position:relative;width:200px;height:200px;display:flex;align-items:center;justify-content:center}
+.pixel-character::before{content:'👾';font-size:8rem;filter:drop-shadow(0 0 30px var(--neon-blue)) drop-shadow(0 0 60px var(--neon-purple));animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-20px) rotate(2deg)}}
+.hero-deco::before,.hero-deco::after{content:'';position:absolute;border-radius:50%;border:1px solid;pointer-events:none}
+.hero-deco::before{width:260px;height:260px;border-color:rgba(0,212,255,0.2);animation:orbit 8s linear infinite}
+.hero-deco::after{width:200px;height:200px;border-color:rgba(255,45,120,0.2);animation:orbit 5s linear infinite reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+
+/* SECTIONS */
+.game-grid-section,.leaderboard-section,.achievements-section,.daily-section{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:40px 24px 80px}
+.section-header{text-align:center;margin-bottom:48px}
+.section-badge{display:inline-block;font-family:var(--font-pixel);font-size:0.5rem;color:var(--neon-blue);letter-spacing:3px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);border-radius:4px;padding:6px 14px;margin-bottom:12px}
+.section-title{font-family:var(--font-display);font-weight:900;font-size:clamp(1.5rem,4vw,2.5rem);letter-spacing:4px}
+
+/* DAILY CHALLENGE */
+.daily-section{border-top:1px solid var(--border-subtle)}
+.daily-card{background:linear-gradient(135deg,rgba(255,45,120,0.08),rgba(0,212,255,0.05));border:1px solid rgba(255,45,120,0.2);border-radius:20px;padding:32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.daily-left h3{font-family:var(--font-display);font-weight:900;font-size:1.4rem;letter-spacing:2px;color:var(--neon-pink);margin-bottom:8px}
+.daily-left p{color:var(--text-muted);font-size:0.95rem;margin-bottom:16px}
+.daily-countdown{font-family:var(--font-pixel);font-size:0.55rem;color:var(--neon-yellow);letter-spacing:2px}
+.daily-game-badge{background:rgba(255,45,120,0.15);border:1px solid rgba(255,45,120,0.3);border-radius:12px;padding:24px;text-align:center;min-width:160px}
+.daily-icon{font-size:2.5rem;margin-bottom:8px}
+.daily-name{font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:2px;color:var(--neon-pink);margin-bottom:4px}
+.daily-diff{font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-muted);letter-spacing:1px;margin-bottom:12px}
+.daily-play-btn{background:linear-gradient(135deg,var(--neon-pink),rgba(255,45,120,0.7));border:none;border-radius:8px;padding:10px 20px;color:#fff;font-family:var(--font-display);font-weight:700;font-size:0.75rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s;width:100%}
+.daily-play-btn:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(255,45,120,0.5)}
+
+/* GAME GRID */
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+.game-card{position:relative;overflow:hidden;background:var(--bg-card);border-radius:var(--radius-card);border:1px solid var(--border-subtle);padding:28px;cursor:pointer;transition:transform 0.3s ease,box-shadow 0.3s ease;display:flex;flex-direction:column;gap:14px}
+.game-card:hover{transform:translateY(-6px) scale(1.01)}
+.card-guess{--card-accent:var(--neon-blue)}.card-memory{--card-accent:var(--neon-green)}.card-click{--card-accent:var(--neon-yellow)}.card-word{--card-accent:var(--neon-purple)}.card-reaction{--card-accent:var(--neon-pink)}.card-math{--card-accent:var(--neon-orange)}.card-snake{--card-accent:var(--neon-green)}.card-mole{--card-accent:#ff9500}.card-color{--card-accent:var(--neon-blue)}
+.game-card:hover{box-shadow:0 8px 40px rgba(0,0,0,0.4),0 0 30px color-mix(in srgb,var(--card-accent) 25%,transparent)}
+.card-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--card-accent) 10%,transparent),transparent 70%);transition:opacity 0.3s;opacity:0}
+.game-card:hover .card-glow{opacity:1}
+.game-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--card-accent),transparent);opacity:0;transition:opacity 0.3s}
+.game-card:hover::before{opacity:1}
+.card-header{display:flex;justify-content:space-between;align-items:center}
+.game-tag{font-family:var(--font-pixel);font-size:0.45rem;color:var(--card-accent);letter-spacing:1px}
+.game-difficulty{font-size:0.8rem;letter-spacing:1px}
+.card-icon-wrap{position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.card-icon{font-size:2.5rem;position:relative;z-index:1;transition:transform 0.3s}
+.game-card:hover .card-icon{transform:scale(1.2) rotate(-5deg)}
+.card-icon-ring{position:absolute;inset:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--card-accent) 30%,transparent);animation:ringPulse 2s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.3);opacity:0.3}}
+.card-title{font-family:var(--font-display);font-weight:700;font-size:1.1rem;letter-spacing:2px;color:var(--text-primary)}
+.card-desc{font-size:0.9rem;color:var(--text-muted);line-height:1.5;flex:1}
+.card-stats{display:flex;gap:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);border-radius:8px;padding:10px 14px}
+.stat{flex:1}.stat-label{display:block;font-family:var(--font-pixel);font-size:0.35rem;color:var(--text-dim);letter-spacing:1px;margin-bottom:4px}
+.stat-val{font-family:var(--font-display);font-weight:700;font-size:0.85rem;color:var(--card-accent)}
+.card-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--card-accent) 20%,transparent),color-mix(in srgb,var(--card-accent) 10%,transparent));border:1px solid color-mix(in srgb,var(--card-accent) 40%,transparent);color:var(--card-accent);font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:2px;padding:12px 20px;border-radius:8px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+.card-btn::before{content:'';position:absolute;inset:0;background:var(--card-accent);transform:translateX(-100%);transition:transform 0.3s;opacity:0.15}
+.card-btn:hover::before{transform:translateX(0)}
+.card-btn:hover{box-shadow:0 0 20px color-mix(in srgb,var(--card-accent) 40%,transparent);transform:scale(1.02)}
+.card-btn:active{transform:scale(0.97)}
+.btn-arrow{transition:transform 0.2s}.card-btn:hover .btn-arrow{transform:translateX(4px)}
+
+/* NEW BADGE */
+.new-badge{position:absolute;top:16px;right:16px;background:var(--neon-pink);color:#000;font-family:var(--font-pixel);font-size:0.35rem;padding:3px 8px;border-radius:4px;letter-spacing:1px;animation:newBlink 1.5s ease-in-out infinite}
+@keyframes newBlink{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* DIFFICULTY SELECTOR */
+.diff-selector{display:flex;gap:6px;margin-top:4px}
+.diff-btn{flex:1;padding:6px 4px;border-radius:6px;border:1px solid var(--border-subtle);background:rgba(255,255,255,0.03);color:var(--text-muted);font-family:var(--font-pixel);font-size:0.35rem;letter-spacing:1px;cursor:pointer;transition:all 0.2s;text-align:center}
+.diff-btn.active-easy{border-color:var(--neon-green);color:var(--neon-green);background:rgba(0,255,157,0.08)}
+.diff-btn.active-normal{border-color:var(--neon-yellow);color:var(--neon-yellow);background:rgba(255,230,0,0.08)}
+.diff-btn.active-hard{border-color:var(--neon-pink);color:var(--neon-pink);background:rgba(255,45,120,0.08)}
+.diff-btn:hover{transform:scale(1.05)}
+
+/* LEADERBOARD */
+.leaderboard-section{border-top:1px solid var(--border-subtle);padding-top:60px}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.lb-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-card);padding:20px 16px;text-align:center;position:relative;transition:transform 0.3s}
+.lb-card:hover{transform:translateY(-4px)}
+.lb-featured{border-color:rgba(255,230,0,0.3);box-shadow:0 0 30px rgba(255,230,0,0.1)}
+.lb-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:1.5rem}
+.lb-icon{font-size:1.6rem;margin-bottom:8px}.lb-game{font-family:var(--font-display);font-weight:700;font-size:0.7rem;letter-spacing:2px;color:var(--text-muted);margin-bottom:6px}
+.lb-score{font-family:var(--font-display);font-weight:900;font-size:1.3rem;color:var(--neon-yellow);text-shadow:0 0 20px rgba(255,230,0,0.5);margin-bottom:4px}
+.lb-label{font-family:var(--font-pixel);font-size:0.38rem;letter-spacing:1px;color:var(--text-dim)}
+.share-btn{display:inline-block;margin-top:8px;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.2);border-radius:6px;padding:4px 10px;color:var(--neon-blue);font-family:var(--font-pixel);font-size:0.35rem;cursor:pointer;transition:all 0.2s;letter-spacing:1px}
+.share-btn:hover{background:rgba(0,212,255,0.2)}
+
+/* ACHIEVEMENTS */
+.achievements-section{border-top:1px solid var(--border-subtle);padding-top:60px}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.ach-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;transition:all 0.3s;opacity:0.4}
+.ach-card.unlocked{opacity:1;border-color:rgba(255,230,0,0.3);box-shadow:0 0 20px rgba(255,230,0,0.08)}
+.ach-icon{font-size:2rem;flex-shrink:0}
+.ach-info{flex:1}.ach-name{font-family:var(--font-display);font-weight:700;font-size:0.75rem;letter-spacing:1px;color:var(--text-primary);margin-bottom:4px}
+.ach-desc{font-size:0.75rem;color:var(--text-muted)}
+.ach-badge{font-family:var(--font-pixel);font-size:0.35rem;color:var(--neon-yellow);letter-spacing:1px;margin-top:4px}
+
+/* FOOTER */
+.site-footer{position:relative;z-index:2;background:rgba(0,0,0,0.5);border-top:1px solid var(--border-subtle);padding:40px 24px;text-align:center}
+.footer-logo{font-family:var(--font-display);font-weight:900;font-size:1.2rem;letter-spacing:4px;color:var(--neon-blue);margin-bottom:8px}
+.footer-text{color:var(--text-muted);font-size:0.95rem;margin-bottom:6px}
+.footer-copy{color:var(--text-dim);font-family:var(--font-pixel);font-size:0.4rem}
+
+/* MODALS */
+.game-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.game-modal.active{display:flex}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);animation:fadeIn 0.3s ease}
+.modal-box{position:relative;z-index:1;background:var(--bg-card2);border-radius:20px;padding:36px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border:1px solid var(--border-subtle);animation:modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes modalIn{from{opacity:0;transform:scale(0.85) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.06);border:1px solid var(--border-subtle);color:var(--text-muted);font-size:1rem;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-family:var(--font-body)}
+.modal-close:hover{background:rgba(255,45,120,0.2);color:var(--neon-pink);border-color:var(--neon-pink)}
+.modal-guess-theme{border-color:rgba(0,212,255,0.2);box-shadow:0 0 60px rgba(0,212,255,0.08)}
+.modal-memory-theme{border-color:rgba(0,255,157,0.2);box-shadow:0 0 60px rgba(0,255,157,0.08)}
+.modal-click-theme{border-color:rgba(255,230,0,0.2);box-shadow:0 0 60px rgba(255,230,0,0.08)}
+.modal-word-theme{border-color:rgba(180,79,255,0.2);box-shadow:0 0 60px rgba(180,79,255,0.08)}
+.modal-reaction-theme{border-color:rgba(255,45,120,0.2);box-shadow:0 0 60px rgba(255,45,120,0.08)}
+.modal-math-theme{border-color:rgba(255,107,0,0.2);box-shadow:0 0 60px rgba(255,107,0,0.08)}
+.modal-snake-theme{border-color:rgba(0,255,157,0.2);box-shadow:0 0 60px rgba(0,255,157,0.08)}
+.modal-mole-theme{border-color:rgba(255,149,0,0.2);box-shadow:0 0 60px rgba(255,149,0,0.08)}
+.modal-color-theme{border-color:rgba(0,212,255,0.2);box-shadow:0 0 60px rgba(0,212,255,0.08)}
+.card-dino{--card-accent:var(--neon-green)}
+.modal-dino-theme{border-color:rgba(0,255,157,0.25);box-shadow:0 0 60px rgba(0,255,157,0.12)}
+
+/* USERNAME MODAL */
+.username-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.username-modal.active{display:flex}
+.uname-box{position:relative;z-index:1;background:var(--bg-card);border:1px solid rgba(180,79,255,0.3);border-radius:20px;padding:36px;width:100%;max-width:400px;text-align:center;animation:modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+.uname-title{font-family:var(--font-display);font-weight:900;font-size:1.2rem;color:var(--neon-purple);letter-spacing:2px;margin-bottom:8px}
+.uname-sub{font-size:0.85rem;color:var(--text-muted);margin-bottom:20px}
+.uname-input{width:100%;background:rgba(180,79,255,0.05);border:1px solid rgba(180,79,255,0.25);border-radius:10px;padding:12px 16px;color:var(--text-primary);font-family:var(--font-display);font-size:1rem;font-weight:700;text-align:center;outline:none;transition:all 0.2s;letter-spacing:2px;margin-bottom:16px}
+.uname-input:focus{border-color:var(--neon-purple);box-shadow:0 0 20px rgba(180,79,255,0.2)}
+.uname-save-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--neon-purple),rgba(180,79,255,0.7));border:none;border-radius:10px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:0.85rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.uname-save-btn:hover{transform:scale(1.03);box-shadow:0 0 25px rgba(180,79,255,0.5)}
+
+/* ACHIEVEMENT TOAST */
+.ach-toast{position:fixed;bottom:24px;right:24px;z-index:9998;background:linear-gradient(135deg,rgba(255,230,0,0.15),rgba(255,230,0,0.05));border:1px solid rgba(255,230,0,0.4);border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:12px;animation:toastIn 0.5s cubic-bezier(0.34,1.56,0.64,1);max-width:320px;backdrop-filter:blur(8px)}
+.ach-toast.hiding{animation:toastOut 0.4s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(100%)}}
+.ach-toast-icon{font-size:1.5rem}
+.ach-toast-text{flex:1}
+.ach-toast-title{font-family:var(--font-pixel);font-size:0.4rem;color:var(--neon-yellow);letter-spacing:1px;margin-bottom:4px}
+.ach-toast-name{font-family:var(--font-display);font-weight:700;font-size:0.8rem;color:var(--text-primary)}
+
+/* SOUND TOGGLE */
+.sound-toggle{background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.2);color:var(--neon-green);font-family:var(--font-pixel);font-size:0.4rem;padding:8px 12px;border-radius:8px;cursor:pointer;transition:all 0.2s;letter-spacing:1px}
+.sound-toggle:hover{background:rgba(0,255,157,0.2)}
+.sound-toggle.muted{opacity:0.5}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--neon-blue)}
+
+/* ===== GAME STYLES (all original + new) ===== */
+
+/* shared */
+.game-title-shared{font-family:var(--font-display);font-weight:900;font-size:1.4rem;letter-spacing:3px;margin-bottom:20px;text-align:center}
+.diff-indicator{font-family:var(--font-pixel);font-size:0.38rem;letter-spacing:2px;text-align:center;margin-bottom:12px;padding:4px 12px;border-radius:4px;display:inline-block}
+.diff-easy{color:var(--neon-green);background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2)}
+.diff-normal{color:var(--neon-yellow);background:rgba(255,230,0,0.08);border:1px solid rgba(255,230,0,0.2)}
+.diff-hard{color:var(--neon-pink);background:rgba(255,45,120,0.08);border:1px solid rgba(255,45,120,0.2)}
+
+/* TEBAK ANGKA */
+.guess-game{font-family:var(--font-body);text-align:center}
+.guess-game .game-title{font-family:var(--font-display);font-weight:900;font-size:1.5rem;letter-spacing:3px;color:var(--neon-blue);margin-bottom:6px}
+.guess-game .game-subtitle{font-family:var(--font-pixel);font-size:0.45rem;color:var(--text-muted);margin-bottom:24px}
+.guess-game .mystery-box{width:100px;height:100px;margin:0 auto 24px;background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(0,212,255,0.02));border:2px solid rgba(0,212,255,0.3);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,212,255,0.15)}
+.guess-game .mystery-box .q-mark{font-family:var(--font-display);font-size:3rem;font-weight:900;color:var(--neon-blue);animation:wobble 2s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.guess-game .mystery-box.revealed .q-mark{animation:revealPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards}
+@keyframes revealPop{0%{transform:scale(0) rotate(180deg)}100%{transform:scale(1) rotate(0deg)}}
+.guess-game .input-row{display:flex;gap:10px;margin-bottom:20px;max-width:300px;margin-left:auto;margin-right:auto}
+.guess-game .num-input{flex:1;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:12px 16px;color:var(--text-primary);font-family:var(--font-display);font-size:1.4rem;font-weight:700;text-align:center;outline:none;transition:all 0.2s;width:100%}
+.guess-game .num-input:focus{border-color:var(--neon-blue);box-shadow:0 0 20px rgba(0,212,255,0.2)}
+.guess-game .submit-btn{background:linear-gradient(135deg,var(--neon-blue),rgba(0,212,255,0.7));border:none;border-radius:10px;padding:12px 20px;color:#000;font-family:var(--font-display);font-weight:900;font-size:0.85rem;letter-spacing:1px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.guess-game .submit-btn:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(0,212,255,0.5)}
+.guess-game .feedback-area{min-height:60px;margin-bottom:20px}
+.guess-game .feedback-msg{padding:12px 20px;border-radius:10px;font-family:var(--font-display);font-weight:700;font-size:1rem;letter-spacing:1px;animation:slideDown 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px) scale(0.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+.feedback-too-big{background:rgba(255,107,0,0.15);border:1px solid var(--neon-orange);color:var(--neon-orange)}
+.feedback-too-small{background:rgba(0,212,255,0.1);border:1px solid var(--neon-blue);color:var(--neon-blue)}
+.feedback-correct{background:rgba(0,255,157,0.12);border:1px solid var(--neon-green);color:var(--neon-green)}
+.feedback-lose{background:rgba(255,45,120,0.12);border:1px solid var(--neon-pink);color:var(--neon-pink)}
+.guess-game .stats-row{display:flex;justify-content:center;gap:20px;margin-bottom:20px}
+.guess-game .stat-pill{background:rgba(255,255,255,0.04);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 16px;text-align:center}
+.guess-game .stat-pill .sp-val{font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--neon-blue)}
+.guess-game .stat-pill .sp-lbl{font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-dim)}
+.guess-game .attempts-bar{display:flex;gap:5px;justify-content:center;margin-bottom:20px}
+.guess-game .attempt-dot{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,0.05);border:2px solid var(--border-subtle);transition:all 0.3s}
+.guess-game .attempt-dot.used{background:var(--neon-blue);border-color:var(--neon-blue);box-shadow:0 0 10px rgba(0,212,255,0.5)}
+.guess-game .attempt-dot.correct{background:var(--neon-green);border-color:var(--neon-green)}
+.guess-game .attempt-dot.fail{background:var(--neon-pink);border-color:var(--neon-pink)}
+.guess-game .score-display{font-family:var(--font-display);font-size:2rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6);margin:12px 0;animation:scoreIn 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes scoreIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.guess-game .best-score-badge{font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);letter-spacing:1px;background:rgba(255,230,0,0.08);border:1px solid rgba(255,230,0,0.2);border-radius:4px;padding:4px 10px;margin-bottom:16px;display:inline-block}
+.guess-game .restart-btn{background:transparent;border:1px solid rgba(0,212,255,0.3);color:var(--neon-blue);font-family:var(--font-display);font-weight:700;font-size:0.8rem;letter-spacing:2px;padding:10px 24px;border-radius:8px;cursor:pointer;transition:all 0.2s}
+.guess-game .restart-btn:hover{background:rgba(0,212,255,0.1);box-shadow:0 0 20px rgba(0,212,255,0.3)}
+.guess-game .history-list{max-height:120px;overflow-y:auto;background:rgba(0,0,0,0.2);border-radius:8px;padding:8px;margin-bottom:16px;border:1px solid var(--border-subtle)}
+.guess-game .history-item{font-family:var(--font-display);font-size:0.75rem;padding:4px 8px;border-radius:4px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+
+/* MEMORY */
+.memory-game{font-family:var(--font-body)}
+.memory-game .game-title{font-family:var(--font-display);font-weight:900;font-size:1.4rem;letter-spacing:3px;color:var(--neon-green);margin-bottom:4px;text-align:center}
+.memory-game .mem-stats{display:flex;justify-content:center;gap:16px;margin-bottom:20px}
+.memory-game .mem-stat{text-align:center;background:rgba(0,255,157,0.05);border:1px solid rgba(0,255,157,0.15);border-radius:8px;padding:8px 14px}
+.memory-game .mem-stat .ms-val{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--neon-green)}
+.memory-game .mem-stat .ms-lbl{font-family:var(--font-pixel);font-size:0.38rem;color:var(--text-dim)}
+.memory-game .mem-board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.memory-game .mem-card{aspect-ratio:1;border-radius:10px;cursor:pointer;position:relative;perspective:600px;transform-style:preserve-3d}
+.mem-card-inner{width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(0.4,0,0.2,1);position:relative}
+.mem-card.flipped .mem-card-inner,.mem-card.matched .mem-card-inner{transform:rotateY(180deg)}
+.mem-card.matched .mem-card-back{border-color:var(--neon-green);box-shadow:0 0 20px rgba(0,255,157,0.4);animation:matchPulse 0.5s ease}
+@keyframes matchPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.mem-card-front,.mem-card-back{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;font-size:1.8rem}
+.mem-card-front{background:linear-gradient(135deg,rgba(0,255,157,0.05),rgba(0,255,157,0.02));border:2px solid rgba(0,255,157,0.15);color:rgba(0,255,157,0.3);transition:all 0.2s}
+.mem-card-back{background:linear-gradient(135deg,rgba(0,255,157,0.12),rgba(0,255,157,0.04));border:2px solid rgba(0,255,157,0.3);transform:rotateY(180deg)}
+.memory-game .mem-restart-btn{width:100%;padding:12px;background:linear-gradient(135deg,rgba(0,255,157,0.15),rgba(0,255,157,0.05));border:1px solid rgba(0,255,157,0.3);border-radius:10px;color:var(--neon-green);font-family:var(--font-display);font-weight:700;font-size:0.85rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.memory-game .mem-restart-btn:hover{box-shadow:0 0 25px rgba(0,255,157,0.3);transform:translateY(-2px)}
+
+/* CLICK SPEED */
+.click-game{font-family:var(--font-body);text-align:center}
+.click-game .game-title{font-family:var(--font-display);font-weight:900;font-size:1.4rem;letter-spacing:3px;color:var(--neon-yellow);margin-bottom:20px}
+.click-game .click-arena{width:100%;height:180px;background:linear-gradient(135deg,rgba(255,230,0,0.05),rgba(255,230,0,0.01));border:2px solid rgba(255,230,0,0.2);border-radius:16px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:all 0.1s;user-select:none}
+.click-game .click-arena:active{transform:scale(0.98);border-color:var(--neon-yellow);box-shadow:0 0 40px rgba(255,230,0,0.3)}
+.click-game .arena-inner{pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.click-game .arena-emoji{font-size:3rem;transition:transform 0.1s}
+.click-game .arena-text{font-family:var(--font-display);font-weight:700;font-size:0.85rem;letter-spacing:2px;color:var(--neon-yellow);opacity:0.7}
+.click-game .click-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.click-game .cs-box{background:rgba(255,230,0,0.04);border:1px solid rgba(255,230,0,0.12);border-radius:10px;padding:10px 8px;text-align:center}
+.click-game .cs-val{font-family:var(--font-display);font-weight:900;font-size:1.5rem;color:var(--neon-yellow)}
+.click-game .cs-lbl{font-family:var(--font-pixel);font-size:0.38rem;color:var(--text-dim);letter-spacing:1px;display:block;margin-top:2px}
+.click-game .timer-bar-wrap{background:rgba(255,230,0,0.08);border-radius:4px;height:8px;margin-bottom:16px;overflow:hidden;border:1px solid rgba(255,230,0,0.1)}
+.click-game .timer-bar{height:100%;background:linear-gradient(90deg,var(--neon-yellow),var(--neon-orange));border-radius:4px;box-shadow:0 0 10px rgba(255,230,0,0.5);transition:width 0.1s linear}
+.click-game .click-start-btn,.click-game .click-restart-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--neon-yellow),rgba(255,107,0,0.8));border:none;border-radius:10px;cursor:pointer;color:#000;font-family:var(--font-display);font-weight:900;font-size:1rem;letter-spacing:2px;transition:all 0.2s}
+.click-game .click-start-btn:hover,.click-game .click-restart-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,230,0,0.4)}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,230,0,0.3);pointer-events:none;transform:scale(0);animation:rippleOut 0.6s ease-out forwards}
+@keyframes rippleOut{to{transform:scale(4);opacity:0}}
+
+/* WORD SCRAMBLE */
+.word-game{font-family:var(--font-body);text-align:center}
+.word-game .game-title{font-family:var(--font-display);font-weight:900;font-size:1.4rem;letter-spacing:3px;color:var(--neon-purple);margin-bottom:20px}
+.word-game .word-progress{display:flex;gap:5px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.word-game .progress-dot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,0.05);border:2px solid var(--border-subtle);transition:all 0.3s}
+.word-game .progress-dot.correct{background:var(--neon-green);border-color:var(--neon-green)}
+.word-game .progress-dot.wrong{background:var(--neon-pink);border-color:var(--neon-pink)}
+.word-game .progress-dot.current{background:var(--neon-purple);border-color:var(--neon-purple);animation:currentGlow 1s ease-in-out infinite}
+@keyframes currentGlow{0%,100%{box-shadow:0 0 8px rgba(180,79,255,0.5)}50%{box-shadow:0 0 20px rgba(180,79,255,0.8)}}
+.word-game .word-timer-row{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.word-game .timer-bar-wrap{flex:1;background:rgba(180,79,255,0.08);border-radius:4px;height:8px;overflow:hidden}
+.word-game .timer-bar{height:100%;border-radius:4px;transition:width 0.1s linear}
+.word-game .timer-txt{font-family:var(--font-display);font-weight:700;font-size:1.1rem;color:var(--neon-purple);min-width:40px}
+.word-game .scrambled-display{font-family:var(--font-display);font-weight:900;font-size:2.2rem;letter-spacing:10px;color:var(--text-primary);margin-bottom:8px;min-height:60px;text-shadow:0 0 20px rgba(180,79,255,0.3)}
+.word-game .hint-text{font-size:0.8rem;color:var(--text-muted);margin-bottom:20px;font-style:italic}
+.word-game .word-input-row{display:flex;gap:10px;margin-bottom:16px}
+.word-game .word-input{flex:1;background:rgba(180,79,255,0.05);border:1px solid rgba(180,79,255,0.25);border-radius:10px;padding:12px 16px;color:var(--text-primary);font-family:var(--font-display);font-size:1.1rem;font-weight:700;text-align:center;outline:none;transition:all 0.2s;letter-spacing:4px;text-transform:uppercase}
+.word-game .word-input:focus{border-color:var(--neon-purple);box-shadow:0 0 20px rgba(180,79,255,0.2)}
+.word-game .word-input.shake{animation:shake 0.4s ease;border-color:var(--neon-pink)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.word-game .word-submit-btn{background:linear-gradient(135deg,var(--neon-purple),rgba(180,79,255,0.7));border:none;border-radius:10px;padding:12px 20px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:0.85rem;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+.word-game .word-submit-btn:hover{transform:scale(1.05);box-shadow:0 0 25px rgba(180,79,255,0.5)}
+.word-game .word-skip-btn{width:100%;padding:10px;background:transparent;border:1px solid rgba(180,79,255,0.2);border-radius:8px;color:var(--text-muted);font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.2s;margin-bottom:12px}
+.word-game .word-skip-btn:hover{border-color:rgba(180,79,255,0.4);color:var(--neon-purple)}
+.word-game .word-feedback{font-family:var(--font-display);font-weight:700;font-size:1rem;padding:10px 16px;border-radius:8px;margin-bottom:12px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.word-game .word-stats-row{display:flex;gap:10px;justify-content:center}
+.word-game .ws-box{background:rgba(180,79,255,0.05);border:1px solid rgba(180,79,255,0.12);border-radius:8px;padding:8px 14px;text-align:center}
+.word-game .ws-val{font-family:var(--font-display);font-weight:700;font-size:1.3rem;color:var(--neon-purple)}
+.word-game .ws-lbl{font-family:var(--font-pixel);font-size:0.38rem;color:var(--text-dim);display:block}
+.word-game .word-restart-btn{width:100%;padding:12px;margin-top:12px;background:linear-gradient(135deg,rgba(180,79,255,0.15),rgba(180,79,255,0.05));border:1px solid rgba(180,79,255,0.3);border-radius:10px;color:var(--neon-purple);font-family:var(--font-display);font-weight:700;font-size:0.85rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.word-game .word-restart-btn:hover{box-shadow:0 0 25px rgba(180,79,255,0.3)}
+
+/* REACTION TIME */
+.reaction-game{font-family:var(--font-body);text-align:center}
+.reaction-game .game-title{color:var(--neon-pink)}
+.reaction-arena{width:100%;height:220px;border-radius:16px;border:2px solid rgba(255,45,120,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:all 0.15s;user-select:none;margin-bottom:20px;flex-direction:column;gap:12px}
+.reaction-arena.waiting{background:linear-gradient(135deg,rgba(100,100,200,0.1),rgba(100,100,200,0.03));border-color:rgba(100,100,200,0.3)}
+.reaction-arena.ready{background:linear-gradient(135deg,rgba(0,255,157,0.15),rgba(0,255,157,0.05));border-color:var(--neon-green);box-shadow:0 0 60px rgba(0,255,157,0.3);animation:readyPulse 0.3s ease}
+.reaction-arena.too-early{background:linear-gradient(135deg,rgba(255,45,120,0.15),rgba(255,45,120,0.05));border-color:var(--neon-pink);box-shadow:0 0 40px rgba(255,45,120,0.3)}
+@keyframes readyPulse{0%{transform:scale(0.98)}100%{transform:scale(1)}}
+.reaction-arena-emoji{font-size:3.5rem;transition:all 0.2s}
+.reaction-arena-text{font-family:var(--font-display);font-weight:700;font-size:1rem;letter-spacing:2px}
+.reaction-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.reaction-box{background:rgba(255,45,120,0.05);border:1px solid rgba(255,45,120,0.15);border-radius:10px;padding:10px;text-align:center}
+.reaction-val{font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:var(--neon-pink)}
+.reaction-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim);display:block;margin-top:2px}
+.reaction-history{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.reaction-bubble{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.2);border-radius:20px;padding:4px 12px;font-family:var(--font-display);font-size:0.75rem;font-weight:700;color:var(--neon-pink)}
+.reaction-start-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--neon-pink),rgba(255,45,120,0.7));border:none;border-radius:10px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:0.9rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.reaction-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,45,120,0.5)}
+
+/* MATH RUSH */
+.math-game{font-family:var(--font-body);text-align:center}
+.math-game .game-title{color:var(--neon-orange)}
+.math-question{font-family:var(--font-display);font-weight:900;font-size:3rem;color:var(--text-primary);margin:16px 0;letter-spacing:4px;animation:mathIn 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes mathIn{from{opacity:0;transform:scale(0.7)}to{opacity:1;transform:scale(1)}}
+.math-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.math-opt{padding:18px;background:rgba(255,107,0,0.06);border:1px solid rgba(255,107,0,0.2);border-radius:12px;font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:var(--text-primary);cursor:pointer;transition:all 0.15s;letter-spacing:2px}
+.math-opt:hover{background:rgba(255,107,0,0.15);border-color:var(--neon-orange);transform:scale(1.03)}
+.math-opt:active{transform:scale(0.97)}
+.math-opt.correct{background:rgba(0,255,157,0.15);border-color:var(--neon-green);color:var(--neon-green);animation:correctFlash 0.3s ease}
+.math-opt.wrong{background:rgba(255,45,120,0.15);border-color:var(--neon-pink);color:var(--neon-pink);animation:wrongShake 0.3s ease}
+@keyframes correctFlash{0%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.math-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.math-stat-box{background:rgba(255,107,0,0.05);border:1px solid rgba(255,107,0,0.12);border-radius:10px;padding:10px;text-align:center}
+.math-val{font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:var(--neon-orange)}
+.math-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim);display:block;margin-top:2px}
+.math-timer-bar-wrap{background:rgba(255,107,0,0.08);border-radius:4px;height:10px;margin-bottom:16px;overflow:hidden;border:1px solid rgba(255,107,0,0.1)}
+.math-timer-bar{height:100%;background:linear-gradient(90deg,var(--neon-orange),var(--neon-yellow));border-radius:4px;transition:width 0.05s linear;box-shadow:0 0 10px rgba(255,107,0,0.5)}
+.math-start-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--neon-orange),rgba(255,107,0,0.7));border:none;border-radius:10px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:1rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.math-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,107,0,0.4)}
+.math-streak-badge{font-family:var(--font-pixel);font-size:0.4rem;color:var(--neon-yellow);letter-spacing:1px;padding:4px 12px;background:rgba(255,230,0,0.1);border:1px solid rgba(255,230,0,0.2);border-radius:6px;display:inline-block;margin-bottom:12px}
+
+/* SNAKE */
+.snake-game{font-family:var(--font-body);text-align:center}
+.snake-game .game-title{color:var(--neon-green)}
+#snake-canvas{border:2px solid rgba(0,255,157,0.3);border-radius:8px;background:#060810;display:block;margin:0 auto 16px;image-rendering:pixelated}
+.snake-controls{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:4px;justify-content:center;margin-bottom:16px}
+.snake-btn{background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);border-radius:8px;color:var(--neon-green);font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;user-select:none}
+.snake-btn:active{background:rgba(0,255,157,0.25);transform:scale(0.93)}
+.snake-info{display:flex;justify-content:center;gap:20px;margin-bottom:16px}
+.snake-stat{background:rgba(0,255,157,0.05);border:1px solid rgba(0,255,157,0.15);border-radius:8px;padding:8px 16px;text-align:center}
+.snake-stat-val{font-family:var(--font-display);font-weight:700;font-size:1.3rem;color:var(--neon-green)}
+.snake-stat-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim);display:block}
+.snake-start-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--neon-green),rgba(0,255,157,0.7));border:none;border-radius:10px;color:#000;font-family:var(--font-display);font-weight:900;font-size:0.9rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.snake-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(0,255,157,0.4)}
+
+/* WHACK-A-MOLE */
+.mole-game{font-family:var(--font-body);text-align:center}
+.mole-game .game-title{color:#ff9500}
+.mole-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.mole-hole{background:rgba(80,40,10,0.4);border:2px solid rgba(160,90,30,0.3);border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2rem;cursor:pointer;transition:all 0.1s;position:relative;overflow:hidden;user-select:none}
+.mole-hole.active{background:rgba(80,60,10,0.6);border-color:rgba(255,149,0,0.5)}
+.mole-hole:active{transform:scale(0.92)}
+.mole-hole .mole-emoji{transition:transform 0.15s;display:block}
+.mole-hole.active .mole-emoji{animation:moleUp 0.15s ease}
+@keyframes moleUp{0%{transform:translateY(40px)}100%{transform:translateY(0)}}
+.mole-hole.hit .mole-emoji{animation:moleHit 0.25s ease}
+@keyframes moleHit{0%{transform:scale(1.3)}50%{transform:scale(0.7) rotate(15deg)}100%{transform:scale(0)}}
+.mole-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.mole-stat{background:rgba(255,149,0,0.05);border:1px solid rgba(255,149,0,0.12);border-radius:10px;padding:10px;text-align:center}
+.mole-val{font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:#ff9500}
+.mole-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim);display:block;margin-top:2px}
+.mole-timer-bar-wrap{background:rgba(255,149,0,0.08);border-radius:4px;height:8px;margin-bottom:16px;overflow:hidden}
+.mole-timer-bar{height:100%;background:linear-gradient(90deg,#ff9500,var(--neon-yellow));border-radius:4px;transition:width 0.1s linear}
+.mole-start-btn{width:100%;padding:13px;background:linear-gradient(135deg,#ff9500,rgba(255,149,0,0.7));border:none;border-radius:10px;color:#000;font-family:var(--font-display);font-weight:900;font-size:0.9rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.mole-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,149,0,0.4)}
+
+/* COLOR MATCH */
+.color-game{font-family:var(--font-body);text-align:center}
+.color-game .game-title{color:var(--neon-blue)}
+.color-display{font-size:4.5rem;font-weight:900;font-family:var(--font-display);letter-spacing:4px;margin:16px 0 8px;padding:16px;border-radius:12px;border:2px solid var(--border-subtle);animation:colorIn 0.25s ease}
+@keyframes colorIn{from{opacity:0;transform:scale(0.8)}to{opacity:1;transform:scale(1)}}
+.color-instruction{font-family:var(--font-pixel);font-size:0.42rem;color:var(--text-muted);margin-bottom:20px;letter-spacing:1px}
+.color-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.color-opt{padding:16px;border-radius:10px;font-family:var(--font-display);font-weight:900;font-size:1.1rem;cursor:pointer;transition:all 0.15s;border:2px solid transparent;letter-spacing:2px;color:#fff}
+.color-opt:hover{transform:scale(1.04);filter:brightness(1.2)}
+.color-opt:active{transform:scale(0.97)}
+.color-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.color-stat{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.12);border-radius:10px;padding:10px;text-align:center}
+.color-stat-val{font-family:var(--font-display);font-weight:900;font-size:1.4rem;color:var(--neon-blue)}
+.color-stat-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim);display:block}
+.color-timer-bar-wrap{background:rgba(0,212,255,0.08);border-radius:4px;height:8px;margin-bottom:16px;overflow:hidden}
+.color-timer-bar{height:100%;background:linear-gradient(90deg,var(--neon-blue),var(--neon-purple));border-radius:4px;transition:width 0.05s linear}
+.color-start-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--neon-blue),rgba(0,212,255,0.7));border:none;border-radius:10px;color:#000;font-family:var(--font-display);font-weight:900;font-size:0.9rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.color-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(0,212,255,0.4)}
+.color-feedback{font-family:var(--font-display);font-size:1.1rem;font-weight:700;height:36px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+
+/* RESPONSIVE */
+@media(max-width:768px){.hero{flex-direction:column;padding:40px 20px}.hero-deco{display:none}.game-grid{grid-template-columns:1fr}.lb-grid{grid-template-columns:repeat(2,1fr)}.modal-box{padding:24px}.header-right{gap:8px}.daily-card{flex-direction:column}}
+
+/* ══════════════════════════════════════
+   DINO BLAST — FEATURED CARD STYLES
+══════════════════════════════════════ */
+.card-dino-featured {
+  --card-accent: var(--neon-green);
+  position: relative;
+  background: linear-gradient(135deg,
+    rgba(0,255,157,0.07) 0%,
+    rgba(0,20,10,0.95)  50%,
+    rgba(0,255,157,0.05) 100%
+  );
+  border: 1px solid rgba(0,255,157,0.35);
+  box-shadow:
+    0 0 0 1px rgba(0,255,157,0.12),
+    0 0 40px rgba(0,255,157,0.18),
+    0 8px 40px rgba(0,0,0,0.6);
+  overflow: visible;
+  grid-column: span 1;
+}
+/* Make it span 2 columns on wider screens so it stands out */
+@media (min-width: 600px) {
+  .card-dino-featured { grid-column: span 2; }
+}
+
+.card-dino-featured:hover {
+  transform: translateY(-8px) scale(1.015);
+  box-shadow:
+    0 0 0 1px rgba(0,255,157,0.4),
+    0 0 70px rgba(0,255,157,0.35),
+    0 16px 60px rgba(0,0,0,0.7);
+}
+
+/* Animated rainbow top strip */
+.dino-featured-strip {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--neon-green), var(--neon-blue),
+    var(--neon-pink), var(--neon-yellow),
+    var(--neon-green));
+  background-size: 300% 100%;
+  animation: dinoStripMove 2.5s linear infinite;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+@keyframes dinoStripMove {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Glow overlay */
+.dino-featured-glow {
+  background: radial-gradient(ellipse at 50% 0%,
+    rgba(0,255,157,0.18) 0%,
+    transparent 70%
+  ) !important;
+  opacity: 1 !important;
+}
+
+/* POPULAR badge — top left */
+.dino-popular-badge {
+  position: absolute;
+  top: -12px; left: 20px;
+  background: linear-gradient(135deg, var(--neon-green), #00cc7a);
+  color: #000;
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  animation: popularPulse 1.8s ease-in-out infinite;
+  z-index: 10;
+  box-shadow: 0 0 20px rgba(0,255,157,0.5);
+}
+@keyframes popularPulse {
+  0%,100% { box-shadow: 0 0 10px rgba(0,255,157,0.4); transform: scale(1); }
+  50%     { box-shadow: 0 0 30px rgba(0,255,157,0.8); transform: scale(1.05); }
+}
+
+/* UNGGULAN badge — top right */
+.dino-unggulan-badge {
+  position: absolute;
+  top: -12px; right: 20px;
+  background: linear-gradient(135deg, var(--neon-yellow), var(--neon-orange));
+  color: #000;
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  z-index: 10;
+  animation: unggulanFlicker 3s ease-in-out infinite;
+}
+@keyframes unggulanFlicker {
+  0%,90%,100% { opacity: 1; }
+  92% { opacity: 0.5; }
+  95% { opacity: 1; }
+  97% { opacity: 0.6; }
+}
+
+/* Stage tag */
+.dino-stage-tag {
+  color: var(--neon-green) !important;
+  font-size: 0.52rem !important;
+  text-shadow: 0 0 12px rgba(0,255,157,0.7);
+}
+
+/* 5 stars */
+.dino-stars {
+  color: var(--neon-yellow) !important;
+  text-shadow: 0 0 12px rgba(255,230,0,0.8);
+  font-size: 1rem !important;
+  letter-spacing: 2px;
+  animation: starGlow 2s ease-in-out infinite;
+}
+@keyframes starGlow {
+  0%,100% { text-shadow: 0 0 8px rgba(255,230,0,0.6); }
+  50%     { text-shadow: 0 0 25px rgba(255,230,0,1); }
+}
+
+/* Icon wrapper */
+.dino-icon-wrap {
+  width: 80px !important;
+  height: 80px !important;
+}
+.dino-featured-icon {
+  font-size: 3.2rem !important;
+  filter: drop-shadow(0 0 12px rgba(0,255,157,0.8));
+  animation: dinoFloat 2s ease-in-out infinite;
+}
+@keyframes dinoFloat {
+  0%,100% { transform: translateY(0) scale(1) rotate(-3deg); }
+  50%     { transform: translateY(-8px) scale(1.1) rotate(3deg); }
+}
+.dino-ring-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,255,157,0.4);
+  animation: ringPulse 1.5s ease-in-out infinite reverse;
+}
+
+/* Title */
+.dino-featured-title {
+  font-size: 1.4rem !important;
+  color: var(--neon-green) !important;
+  text-shadow: 0 0 20px rgba(0,255,157,0.5);
+  letter-spacing: 4px;
+}
+
+/* Rating row */
+.dino-rating-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,230,0,0.06);
+  border: 1px solid rgba(255,230,0,0.18);
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+.dino-rating-stars {
+  color: var(--neon-yellow);
+  font-size: 0.9rem;
+  letter-spacing: 2px;
+}
+.dino-rating-count {
+  font-family: var(--font-pixel);
+  font-size: 0.38rem;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* Stats box */
+.dino-featured-stats {
+  background: rgba(0,255,157,0.04) !important;
+  border-color: rgba(0,255,157,0.15) !important;
+}
+
+/* CTA button */
+.dino-featured-btn {
+  background: linear-gradient(135deg,
+    rgba(0,255,157,0.25),
+    rgba(0,255,157,0.12)
+  ) !important;
+  border-color: rgba(0,255,157,0.5) !important;
+  color: var(--neon-green) !important;
+  font-size: 0.95rem !important;
+  padding: 16px 20px !important;
+  position: relative;
+  overflow: hidden;
+}
+.dino-featured-btn:hover {
+  box-shadow: 0 0 40px rgba(0,255,157,0.5) !important;
+  transform: scale(1.04) !important;
+}
+/* Animated shimmer on button */
+.dino-btn-pulse {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    transparent 0%, rgba(0,255,157,0.18) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: btnShimmer 2.5s ease-in-out infinite;
+}
+@keyframes btnShimmer {
+  0%   { transform: translateX(-100%); }
+  60%  { transform: translateX(100%); }
+  100% { transform: translateX(100%); }
+}
+/* ══ end featured dino ══ */
+
+/* SUDOKU */
+.card-sudoku{--card-accent:#00e5c1}
+.card-typing{--card-accent:#a3ff00}
+.card-simon{--card-accent:#ff9500}
+.modal-sudoku-theme{border-color:rgba(0,229,193,0.2);box-shadow:0 0 60px rgba(0,229,193,0.08)}
+.sudoku-game{font-family:var(--font-body);text-align:center}
+.sudoku-stats{display:flex;justify-content:center;gap:16px;margin-bottom:16px}
+.sudoku-stat{text-align:center;background:rgba(0,229,193,0.05);border:1px solid rgba(0,229,193,0.15);border-radius:8px;padding:8px 14px}
+.sudoku-stat-val{font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:#00e5c1}
+.sudoku-stat-lbl{font-family:var(--font-pixel);font-size:0.36rem;color:var(--text-dim)}
+.sudoku-board{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-width:340px;margin:0 auto 16px;background:rgba(0,229,193,0.12);border:2px solid rgba(0,229,193,0.3);border-radius:8px;padding:3px}
+.sudoku-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(6,8,16,0.9);font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--text-primary);cursor:pointer;border-radius:2px;transition:all 0.15s;user-select:none}
+.sudoku-cell:hover{background:rgba(0,229,193,0.1)}
+.sudoku-given{color:#00e5c1;cursor:default;font-weight:900}
+.sudoku-selected{background:rgba(0,229,193,0.2)!important;box-shadow:inset 0 0 0 2px #00e5c1}
+.sudoku-correct{color:#00ff9d}
+.sudoku-wrong{color:#ff2d78;animation:shake 0.3s ease}
+.sudoku-border-r{border-right:2px solid rgba(0,229,193,0.3)}
+.sudoku-border-b{border-bottom:2px solid rgba(0,229,193,0.3)}
+.sudoku-numpad{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;max-width:340px;margin-left:auto;margin-right:auto}
+.sudoku-num-btn{width:36px;height:36px;border-radius:8px;border:1px solid rgba(0,229,193,0.25);background:rgba(0,229,193,0.06);color:#00e5c1;font-family:var(--font-display);font-weight:700;font-size:1rem;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center}
+.sudoku-num-btn:hover{background:rgba(0,229,193,0.2);transform:scale(1.08)}
+.sudoku-num-btn:active{transform:scale(0.93)}
+.sudoku-erase-btn{color:var(--neon-pink);border-color:rgba(255,45,120,0.25)}
+.sudoku-restart-btn{width:100%;max-width:340px;padding:12px;background:linear-gradient(135deg,rgba(0,229,193,0.15),rgba(0,229,193,0.05));border:1px solid rgba(0,229,193,0.3);border-radius:10px;color:#00e5c1;font-family:var(--font-display);font-weight:700;font-size:0.85rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.sudoku-restart-btn:hover{box-shadow:0 0 25px rgba(0,229,193,0.3);transform:translateY(-2px)}
+
+/* TETRIS */
+.card-tetris{--card-accent:#ff47ab}
+.modal-tetris-theme{border-color:rgba(255,71,171,0.2);box-shadow:0 0 60px rgba(255,71,171,0.08)}
+.tetris-game{font-family:var(--font-body);text-align:center}
+.tetris-layout{display:flex;gap:16px;justify-content:center;align-items:flex-start;margin-bottom:16px}
+.tetris-main{padding:10px;background:rgba(255,71,171,0.03);border-radius:10px}
+#tetris-canvas{border:2px solid rgba(255,71,171,0.3);border-radius:8px;background:#060810;display:block;image-rendering:pixelated}
+.tetris-sidebar{display:flex;flex-direction:column;gap:8px;min-width:80px}
+.tetris-next-label{font-family:var(--font-pixel);font-size:0.36rem;color:rgba(255,71,171,0.6);letter-spacing:1px;margin-bottom:2px}
+#tetris-next{border:1px solid rgba(255,71,171,0.2);border-radius:6px;background:#060810;display:block;margin:0 auto}
+.tetris-info-box{background:rgba(255,71,171,0.05);border:1px solid rgba(255,71,171,0.15);border-radius:8px;padding:6px 8px;text-align:center}
+.tetris-info-val{font-family:var(--font-display);font-weight:700;font-size:1rem;color:#ff47ab}
+.tetris-info-lbl{font-family:var(--font-pixel);font-size:0.3rem;color:var(--text-dim)}
+.tetris-controls{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
+.tetris-ctrl-btn{width:48px;height:48px;border-radius:10px;border:1px solid rgba(255,71,171,0.25);background:rgba(255,71,171,0.08);color:#ff47ab;font-size:1.2rem;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;justify-content:center;user-select:none}
+.tetris-ctrl-btn:active{background:rgba(255,71,171,0.25);transform:scale(0.9)}
+.tetris-drop-btn{background:rgba(255,71,171,0.15);border-color:rgba(255,71,171,0.4)}
+.tetris-start-btn{width:100%;padding:13px;background:linear-gradient(135deg,#ff47ab,rgba(255,71,171,0.7));border:none;border-radius:10px;color:#fff;font-family:var(--font-display);font-weight:900;font-size:0.9rem;letter-spacing:2px;cursor:pointer;transition:all 0.2s}
+.tetris-start-btn:hover{transform:scale(1.03);box-shadow:0 0 30px rgba(255,71,171,0.4)}
+
+/* ═══════════════════════════════════════════════════
+   GAME-NEW — Typing, Simon Says
+═══════════════════════════════════════════════════ */
+
+/* SHARED */
+.typing-stats,.simon-stats{display:flex;justify-content:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.modal-typing-theme{border-color:rgba(163,255,0,0.2);box-shadow:0 0 60px rgba(163,255,0,0.08)}
+.modal-simon-theme{border-color:rgba(255,149,0,0.2);box-shadow:0 0 60px rgba(255,149,0,0.08)}
+
+/* 1. TYPING SPEED TEST */
+.typing-game{padding:8px 0}
+.typing-subtitle{font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-dim);letter-spacing:2px;text-align:center;margin-bottom:18px}
+.typing-stat{background:rgba(163,255,0,0.05);border:1px solid rgba(163,255,0,0.18);border-radius:10px;padding:10px 16px;text-align:center;min-width:64px}
+.ts-val{font-family:var(--font-display);font-weight:900;font-size:1.6rem;color:#a3ff00;text-shadow:0 0 14px rgba(163,255,0,0.6);line-height:1}
+.ts-lbl{font-family:var(--font-pixel);font-size:0.35rem;color:var(--text-dim);letter-spacing:1px;margin-top:4px}
+.typing-timer-wrap{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.typing-timer-fill{height:100%;background:#a3ff00;border-radius:3px;box-shadow:0 0 10px rgba(163,255,0,0.5);transition:width 0.9s linear,background 0.3s}
+.typing-passage-box{font-family:var(--font-body);font-size:1.1rem;font-weight:600;line-height:1.9;letter-spacing:0.8px;background:rgba(255,255,255,0.03);border:1px solid rgba(163,255,0,0.1);border-radius:12px;padding:16px 18px;margin-bottom:14px;word-break:break-word;min-height:72px;user-select:none}
+.tp-ok{color:#a3ff00}.tp-err{color:#ff2d78;background:rgba(255,45,120,0.18);border-radius:2px}.tp-cursor{color:#fff;background:rgba(163,255,0,0.35);border-radius:2px;animation:blink 0.7s step-end infinite}.tp-pending{color:rgba(232,238,255,0.3)}
+.typing-input{width:100%;background:rgba(163,255,0,0.04);border:1px solid rgba(163,255,0,0.25);border-radius:10px;padding:12px 14px;color:var(--text-primary);font-family:var(--font-body);font-size:1rem;font-weight:600;resize:none;outline:none;min-height:60px;transition:border-color 0.2s,box-shadow 0.2s;letter-spacing:0.5px}
+.typing-input:focus{border-color:rgba(163,255,0,0.5);box-shadow:0 0 20px rgba(163,255,0,0.1)}
+.typing-input:disabled{opacity:0.4;cursor:not-allowed}
+#typ-result{margin-top:16px}
+.typ-result-inner{background:rgba(163,255,0,0.05);border:1px solid rgba(163,255,0,0.2);border-radius:14px;padding:20px;text-align:center}
+.typ-final-wpm{font-family:var(--font-display);font-weight:900;font-size:2.4rem;color:#a3ff00;text-shadow:0 0 30px rgba(163,255,0,0.7);letter-spacing:3px}
+.typ-final-sub{font-family:var(--font-pixel);font-size:0.42rem;color:var(--text-muted);margin:8px 0;letter-spacing:1px}
+.typ-best-badge{font-family:var(--font-pixel);font-size:0.42rem;letter-spacing:1px;margin-bottom:12px}
+.typing-restart-btn{background:rgba(163,255,0,0.12);border:1px solid rgba(163,255,0,0.4);color:#a3ff00;font-family:var(--font-pixel);font-size:0.5rem;padding:10px 24px;border-radius:8px;cursor:pointer;transition:all 0.2s;letter-spacing:2px}
+.typing-restart-btn:hover{background:rgba(163,255,0,0.22);box-shadow:0 0 18px rgba(163,255,0,0.25)}
+
+/* 2. SIMON SAYS */
+.simon-game{padding:8px 0}
+.simon-stat{background:rgba(255,149,0,0.06);border:1px solid rgba(255,149,0,0.18);border-radius:10px;padding:10px 20px;text-align:center;min-width:70px}
+.ss-val{font-family:var(--font-display);font-weight:900;font-size:1.6rem;color:#ff9500;text-shadow:0 0 14px rgba(255,149,0,0.6);line-height:1}
+.ss-lbl{font-family:var(--font-pixel);font-size:0.35rem;color:var(--text-dim);letter-spacing:1px;margin-top:4px}
+.simon-status{font-family:var(--font-pixel);font-size:0.44rem;color:var(--text-muted);text-align:center;letter-spacing:1px;margin-bottom:10px;min-height:20px}
+.simon-progress-wrap{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden;margin-bottom:18px}
+.simon-progress-fill{height:100%;background:#ff9500;border-radius:2px;box-shadow:0 0 8px rgba(255,149,0,0.5);transition:width 0.25s ease}
+.simon-board{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:320px;margin:0 auto 18px}
+.simon-pad{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:transform 0.1s ease,box-shadow 0.1s ease;user-select:none;border:3px solid transparent}
+.simon-pad:hover:not([style*="pointer-events: none"]){transform:scale(1.04)}
+.simon-pad:active{transform:scale(0.95)}
+.simon-active{transform:scale(1.07) !important;transition:transform 0.05s ease !important}
+.simon-pad-label{font-size:2.2rem;line-height:1;filter:drop-shadow(0 0 8px currentColor)}
+.simon-pad-name{font-family:var(--font-pixel);font-size:0.38rem;letter-spacing:2px;opacity:0.7}
+.simon-final-score{font-family:var(--font-display);font-weight:900;font-size:2rem;color:#ff9500;text-shadow:0 0 25px rgba(255,149,0,0.7);letter-spacing:3px;text-align:center}
+.simon-best-badge{font-family:var(--font-pixel);font-size:0.42rem;color:var(--text-muted);text-align:center;margin:6px 0;letter-spacing:1px}
+.simon-btn-start{display:block;width:100%;max-width:240px;margin:0 auto;background:rgba(255,149,0,0.12);border:1px solid rgba(255,149,0,0.4);color:#ff9500;font-family:var(--font-pixel);font-size:0.52rem;padding:12px 24px;border-radius:10px;cursor:pointer;transition:all 0.2s;letter-spacing:2px}
+.simon-btn-start:hover{background:rgba(255,149,0,0.22);box-shadow:0 0 20px rgba(255,149,0,0.3)}
+
+@media(max-width:480px){
+  .simon-board{max-width:260px;gap:8px}
+  .typing-passage-box{font-size:0.95rem}
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="scanlines"></div>
+<canvas id="particles-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">👾</span>
+      <span class="logo-text">PIXEL<span class="accent">ARDCADE</span></span>
+    </div>
+    <div class="header-right">
+      <button class="sound-toggle" id="sound-toggle" onclick="toggleSound()">🔊 SFX ON</button>
+      <button class="username-btn" id="username-display" onclick="openUsernameModal()">👤 SET NAME</button>
+      <div class="header-score-badge">
+        <span class="badge-label">TOP SCORE</span>
+        <span id="global-top-score" class="badge-value">---</span>
+      </div>
+    </div>
+  </div>
+  <div class="header-ticker">
+    <span>🎮 WELCOME TO PIXEL ARDCADE &nbsp;•&nbsp; 14 GAMES AVAILABLE &nbsp;•&nbsp; 🏆 BEAT THE HIGH SCORE! &nbsp;•&nbsp; 🏅 EARN ACHIEVEMENTS &nbsp;•&nbsp; ⚡ DAILY CHALLENGE ACTIVE &nbsp;•&nbsp; 🎯 NEW GAMES ADDED! &nbsp;•&nbsp;</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p class="hero-sub">INSERT COIN TO PLAY</p>
+    <h1 class="hero-title">
+      <span class="glitch" data-text="MINI GAME">MINI GAME</span><br>
+      <span class="glitch accent-text" data-text="ARDCADE">ARDCADE</span>
+    </h1>
+    <p class="hero-desc">14 game seru untuk mengisi waktu bosanmu.<br>Kumpulkan achievement, cetak skor terbaik, and be a legend!</p>
+    <div class="coin-animation">
+      <span class="coin">🪙</span>
+      <span class="coin-text">PRESS ANY GAME TO START</span>
+    </div>
+  </div>
+  <div class="hero-deco"><div class="pixel-character"><div class="pc-body"></div></div></div>
+</section>
+
+<!-- DAILY CHALLENGE -->
+<section class="daily-section">
+  <div class="section-header">
+    <span class="section-badge">HARI INI</span>
+    <h2 class="section-title">DAILY CHALLENGE</h2>
+  </div>
+  <div class="daily-card">
+    <div class="daily-left">
+      <h3>🏆 TANTANGAN HARIAN</h3>
+      <p>Setiap hari ada game & mode berbeda. Cetak skor terbaik hari ini!</p>
+      <div class="daily-countdown">⏰ RESET DALAM: <span id="daily-countdown">--:--:--</span></div>
+    </div>
+    <div class="daily-game-badge">
+      <div class="daily-icon" id="daily-icon">⚡</div>
+      <div class="daily-name" id="daily-name">CLICK SPEED</div>
+      <div class="daily-diff" id="daily-diff-txt">MODE: HARD</div>
+      <button class="daily-play-btn" id="daily-play-btn">▶ MAIN SEKARANG</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME GRID -->
+<main class="game-grid-section">
+  <div class="section-header">
+    <span class="section-badge">SELECT STAGE</span>
+    <h2 class="section-title">CHOOSE YOUR GAME</h2>
+  </div>
+  <div class="game-grid" id="main-game-grid">
+
+    <!-- ═══════════════════════════════════════
+         DINO BLAST — STAGE 01 — FEATURED
+    ════════════════════════════════════════ -->
+    <div class="game-card card-dino card-dino-featured" data-game="dino">
+      <div class="card-glow dino-featured-glow"></div>
+      <!-- Animated border top strip -->
+      <div class="dino-featured-strip"></div>
+      <!-- Badges -->
+      <div class="dino-popular-badge">🔥 PALING POPULER</div>
+      <div class="dino-unggulan-badge">⭐ UNGGULAN</div>
+      <div class="card-header">
+        <span class="game-tag dino-stage-tag">🏆 STAGE 01</span>
+        <span class="game-difficulty dino-stars">⭐⭐⭐⭐⭐</span>
+      </div>
+      <div class="card-icon-wrap dino-icon-wrap">
+        <div class="card-icon dino-featured-icon">🦕</div>
+        <div class="card-icon-ring dino-ring-outer"></div>
+        <div class="dino-ring-inner"></div>
+      </div>
+      <h3 class="card-title dino-featured-title">DINO BLAST</h3>
+      <p class="card-desc">Berlari tanpa henti! Lompat, menunduk, tembak musuh. Power-ups, day/night cycle, skin kustom &amp; efek suara epik!</p>
+      <div class="dino-rating-row">
+        <span class="dino-rating-stars">★★★★★</span>
+        <span class="dino-rating-count">4.9 / 5.0 &nbsp;·&nbsp; 🔥 #1 TERPOPULER</span>
+      </div>
+      <div class="card-stats dino-featured-stats">
+        <div class="stat"><span class="stat-label">POWER-UPS</span><span class="stat-val" style="font-size:0.65rem">🔥🛡⚡</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-dino">---</span></div>
+      </div>
+      <button class="card-btn dino-featured-btn" onclick="openGame('dino')">
+        <span class="dino-btn-pulse"></span>
+        <span>▶ MAIN SEKARANG!</span>
+        <span class="btn-arrow">🚀</span>
+      </button>
+    </div>
+
+
+    <!-- TEBAK ANGKA -->
+    <div class="game-card card-guess" data-game="guess">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 02</span><span class="game-difficulty">⭐⭐☆☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🔢</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">TEBAK ANGKA</h3>
+      <p class="card-desc">Tebak angka misterius dari 1–100. Gunakan petunjuk panas & dingin!</p>
+      <div class="diff-selector" id="diff-guess">
+        <div class="diff-btn active-normal" onclick="setDiff('guess','easy',this)">EASY</div>
+        <div class="diff-btn active-normal" onclick="setDiff('guess','normal',this)" style="border-color:var(--neon-yellow);color:var(--neon-yellow);background:rgba(255,230,0,0.08)">NORMAL</div>
+        <div class="diff-btn active-normal" onclick="setDiff('guess','hard',this)">HARD</div>
+      </div>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">MAX TRIES</span><span class="stat-val" id="guess-max-tries">10x</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-guess">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('guess')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- MEMORY -->
+    <div class="game-card card-memory" data-game="memory">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 03</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🧠</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">MEMORY GAME</h3>
+      <p class="card-desc">Cocokkan pasangan kartu emoji tersembunyi. Uji daya ingat kamu!</p>
+      <div class="diff-selector" id="diff-memory">
+        <div class="diff-btn" onclick="setDiff('memory','easy',this)">EASY</div>
+        <div class="diff-btn" onclick="setDiff('memory','normal',this)" style="border-color:var(--neon-yellow);color:var(--neon-yellow);background:rgba(255,230,0,0.08)">NORMAL</div>
+        <div class="diff-btn" onclick="setDiff('memory','hard',this)">HARD</div>
+      </div>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">PAIRS</span><span class="stat-val" id="memory-pairs">8 Pair</span></div>
+        <div class="stat"><span class="stat-label">BEST TIME</span><span class="stat-val" id="best-memory">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('memory')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- CLICK SPEED -->
+    <div class="game-card card-click" data-game="click">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 04</span><span class="game-difficulty">⭐⭐⭐⭐</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">⚡</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">CLICK SPEED TEST</h3>
+      <p class="card-desc">Klik secepat kilat dalam 10 detik! Berapa CPS kamu?</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">DURASI</span><span class="stat-val">10 Detik</span></div>
+        <div class="stat"><span class="stat-label">BEST CPS</span><span class="stat-val" id="best-click">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('click')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- WORD SCRAMBLE -->
+    <div class="game-card card-word" data-game="word">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 05</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">📝</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">WORD SCRAMBLE</h3>
+      <p class="card-desc">Susun ulang huruf acak menjadi kata yang benar sebelum waktu habis!</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">SOAL / RONDE</span><span class="stat-val">10 Kata</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-word">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('word')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- REACTION TIME -->
+    <div class="game-card card-reaction" data-game="reaction">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 06</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🎯</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">REACTION TIME</h3>
+      <p class="card-desc">Tunggu lampu hijau, lalu klik secepat mungkin! Ukur reaksimu dalam milidetik.</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">RONDE</span><span class="stat-val">5x</span></div>
+        <div class="stat"><span class="stat-label">BEST MS</span><span class="stat-val" id="best-reaction">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('reaction')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- MATH RUSH -->
+    <div class="game-card card-math" data-game="math">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 07</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🧮</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">MATH RUSH</h3>
+      <p class="card-desc">Jawab soal matematika secepat mungkin sebelum waktu habis. Skor streak!</p>
+      <div class="diff-selector" id="diff-math">
+        <div class="diff-btn" onclick="setDiff('math','easy',this)">EASY</div>
+        <div class="diff-btn" onclick="setDiff('math','normal',this)" style="border-color:var(--neon-yellow);color:var(--neon-yellow);background:rgba(255,230,0,0.08)">NORMAL</div>
+        <div class="diff-btn" onclick="setDiff('math','hard',this)">HARD</div>
+      </div>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">WAKTU</span><span class="stat-val">60 Detik</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-math">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('math')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- SNAKE -->
+    <div class="game-card card-snake" data-game="snake">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 08</span><span class="game-difficulty">⭐⭐⭐⭐</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🐍</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">SNAKE GAME</h3>
+      <p class="card-desc">Klasik tapi selalu seru! Makan apel, tumbuh panjang, jangan nabrak!</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">GRID</span><span class="stat-val">20×20</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-snake">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('snake')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- WHACK-A-MOLE -->
+    <div class="game-card card-mole" data-game="mole">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 09</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🐹</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">WHACK-A-MOLE</h3>
+      <p class="card-desc">Klik emoji yang muncul random sebelum menghilang. Refleks cepat!</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">WAKTU</span><span class="stat-val">30 Detik</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-mole">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('mole')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- COLOR MATCH -->
+    <div class="game-card card-color" data-game="color">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 10</span><span class="game-difficulty">⭐⭐⭐⭐</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🎨</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">COLOR MATCH</h3>
+      <p class="card-desc">Teks warna vs nama warna — efek Stroop! Pilih WARNA teks, bukan artinya.</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">WAKTU</span><span class="stat-val">60 Detik</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-color">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('color')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+
+    <!-- SUDOKU -->
+    <div class="game-card card-sudoku" data-game="sudoku">
+      <div class="card-glow"></div>
+      <div class="card-header"><span class="game-tag">STAGE 11</span><span class="game-difficulty">⭐⭐⭐⭐</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🧩</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">SUDOKU PUZZLE</h3>
+      <p class="card-desc">Latih logika dengan angka! Isi grid 9×9 tanpa ada angka kembar di baris, kolom, atau sub-grid.</p>
+      <div class="diff-selector" id="diff-sudoku">
+        <div class="diff-btn" onclick="setDiff('sudoku','easy',this)">EASY</div>
+        <div class="diff-btn" onclick="setDiff('sudoku','normal',this)" style="border-color:var(--neon-yellow);color:var(--neon-yellow);background:rgba(255,230,0,0.08)">NORMAL</div>
+        <div class="diff-btn" onclick="setDiff('sudoku','hard',this)">HARD</div>
+      </div>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">GRID</span><span class="stat-val">9×9</span></div>
+        <div class="stat"><span class="stat-label">BEST TIME</span><span class="stat-val" id="best-sudoku">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('sudoku')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <!-- TETRIS -->
+    <div class="game-card card-tetris" data-game="tetris">
+      <div class="card-glow"></div>
+      <div class="new-badge">NEW</div>
+      <div class="card-header"><span class="game-tag">STAGE 12</span><span class="game-difficulty">⭐⭐⭐⭐⭐</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🎮</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">TETRIS CLASSIC</h3>
+      <p class="card-desc">Klasik arcade yang adiktif! Susun balok, hapus baris, dan cetak skor setinggi mungkin.</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">LEVEL</span><span class="stat-val">PROGRESSIVE</span></div>
+        <div class="stat"><span class="stat-label">BEST SCORE</span><span class="stat-val" id="best-tetris">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('tetris')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <div class="game-card card-typing" data-game="typing">
+      <div class="card-glow"></div>
+      <div class="new-badge">NEW</div>
+      <div class="card-header"><span class="game-tag">STAGE 13</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">⌨️</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">TYPING TEST</h3>
+      <p class="card-desc">Ketik secepat kilat! Ukur Words Per Minute (WPM) & akurasi kamu dalam 60 detik.</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">WAKTU</span><span class="stat-val">60 Detik</span></div>
+        <div class="stat"><span class="stat-label">BEST WPM</span><span class="stat-val" id="best-typing">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('typing')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+    <div class="game-card card-simon" data-game="simon">
+      <div class="card-glow"></div>
+      <div class="new-badge">NEW</div>
+      <div class="card-header"><span class="game-tag">STAGE 14</span><span class="game-difficulty">⭐⭐⭐☆</span></div>
+      <div class="card-icon-wrap"><div class="card-icon">🎯</div><div class="card-icon-ring"></div></div>
+      <h3 class="card-title">SIMON SAYS</h3>
+      <p class="card-desc">Uji daya ingatmu! Tiru urutan pola warna yang menyala. Semakin lama semakin panjang.</p>
+      <div class="card-stats">
+        <div class="stat"><span class="stat-label">MODE</span><span class="stat-val">ENDLESS</span></div>
+        <div class="stat"><span class="stat-label">BEST LVL</span><span class="stat-val" id="best-simon">---</span></div>
+      </div>
+      <button class="card-btn" onclick="openGame('simon')"><span>PLAY NOW</span><span class="btn-arrow">▶</span></button>
+    </div>
+
+  </div>
+</main>
+
+
+<!-- LEADERBOARD -->
+<section class="leaderboard-section">
+  <div class="section-header">
+    <span class="section-badge">HALL OF FAME</span>
+    <h2 class="section-title">HIGH SCORES</h2>
+  </div>
+  <div class="lb-grid">
+    <div class="lb-card"><div class="lb-icon">🔢</div><div class="lb-game">Tebak Angka</div><div class="lb-score" id="lb-guess">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('guess')">📤 SHARE</span></div>
+    <div class="lb-card lb-featured"><div class="lb-crown">👑</div><div class="lb-icon">🧠</div><div class="lb-game">Memory Game</div><div class="lb-score" id="lb-memory">---</div><div class="lb-label">Fastest Time</div><span class="share-btn" onclick="shareScore('memory')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">⚡</div><div class="lb-game">Click Speed</div><div class="lb-score" id="lb-click">---</div><div class="lb-label">Best CPS</div><span class="share-btn" onclick="shareScore('click')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">📝</div><div class="lb-game">Word Scramble</div><div class="lb-score" id="lb-word">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('word')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🎯</div><div class="lb-game">Reaction Time</div><div class="lb-score" id="lb-reaction">---</div><div class="lb-label">Best ms</div><span class="share-btn" onclick="shareScore('reaction')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🧮</div><div class="lb-game">Math Rush</div><div class="lb-score" id="lb-math">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('math')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🐍</div><div class="lb-game">Snake</div><div class="lb-score" id="lb-snake">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('snake')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🐹</div><div class="lb-game">Whack-a-Mole</div><div class="lb-score" id="lb-mole">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('mole')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🎨</div><div class="lb-game">Color Match</div><div class="lb-score" id="lb-color">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('color')">📤 SHARE</span></div>
+    <div class="lb-card lb-featured"><div class="lb-crown">🏆</div><div class="lb-icon">🦕</div><div class="lb-game">Dino Blast</div><div class="lb-score" id="lb-dino">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('dino')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🧩</div><div class="lb-game">Sudoku</div><div class="lb-score" id="lb-sudoku">---</div><div class="lb-label">Best Time</div><span class="share-btn" onclick="shareScore('sudoku')">📤 SHARE</span></div>
+    <div class="lb-card lb-featured"><div class="lb-crown">👑</div><div class="lb-icon">🎮</div><div class="lb-game">Tetris</div><div class="lb-score" id="lb-tetris">---</div><div class="lb-label">Best Score</div><span class="share-btn" onclick="shareScore('tetris')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">⌨️</div><div class="lb-game">Typing Test</div><div class="lb-score" id="lb-typing">---</div><div class="lb-label">Best WPM</div><span class="share-btn" onclick="shareScore('typing')">📤 SHARE</span></div>
+    <div class="lb-card"><div class="lb-icon">🎯</div><div class="lb-game">Simon Says</div><div class="lb-score" id="lb-simon">---</div><div class="lb-label">Best Level</div><span class="share-btn" onclick="shareScore('simon')">📤 SHARE</span></div>
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section class="achievements-section">
+  <div class="section-header">
+    <span class="section-badge">UNLOCK ALL</span>
+    <h2 class="section-title">ACHIEVEMENTS</h2>
+  </div>
+  <div class="ach-grid" id="ach-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-logo">👾 PIXEL ARDCADE</div>
+  <p class="footer-text">made by ardi — enhanced edition</p>
+  <p class="footer-copy">© 2026 Pixel Arcade — 14 games • achievements • daily challenge</p>
+</footer>
+
+<!-- MODALS -->
+<div id="modal-guess" class="game-modal"><div class="modal-overlay" onclick="closeGame('guess')"></div><div class="modal-box modal-guess-theme"><button class="modal-close" onclick="closeGame('guess')">✕</button><div id="guess-game-container"></div></div></div>
+<div id="modal-memory" class="game-modal"><div class="modal-overlay" onclick="closeGame('memory')"></div><div class="modal-box modal-memory-theme"><button class="modal-close" onclick="closeGame('memory')">✕</button><div id="memory-game-container"></div></div></div>
+<div id="modal-click" class="game-modal"><div class="modal-overlay" onclick="closeGame('click')"></div><div class="modal-box modal-click-theme"><button class="modal-close" onclick="closeGame('click')">✕</button><div id="click-game-container"></div></div></div>
+<div id="modal-word" class="game-modal"><div class="modal-overlay" onclick="closeGame('word')"></div><div class="modal-box modal-word-theme"><button class="modal-close" onclick="closeGame('word')">✕</button><div id="word-game-container"></div></div></div>
+<div id="modal-reaction" class="game-modal"><div class="modal-overlay" onclick="closeGame('reaction')"></div><div class="modal-box modal-reaction-theme"><button class="modal-close" onclick="closeGame('reaction')">✕</button><div id="reaction-game-container"></div></div></div>
+<div id="modal-math" class="game-modal"><div class="modal-overlay" onclick="closeGame('math')"></div><div class="modal-box modal-math-theme"><button class="modal-close" onclick="closeGame('math')">✕</button><div id="math-game-container"></div></div></div>
+<div id="modal-snake" class="game-modal"><div class="modal-overlay" onclick="closeGame('snake')"></div><div class="modal-box modal-snake-theme"><button class="modal-close" onclick="closeGame('snake')">✕</button><div id="snake-game-container"></div></div></div>
+<div id="modal-mole" class="game-modal"><div class="modal-overlay" onclick="closeGame('mole')"></div><div class="modal-box modal-mole-theme"><button class="modal-close" onclick="closeGame('mole')">✕</button><div id="mole-game-container"></div></div></div>
+<div id="modal-color" class="game-modal"><div class="modal-overlay" onclick="closeGame('color')"></div><div class="modal-box modal-color-theme"><button class="modal-close" onclick="closeGame('color')">✕</button><div id="color-game-container"></div></div></div>
+<div id="modal-sudoku" class="game-modal"><div class="modal-overlay" onclick="closeGame('sudoku')"></div><div class="modal-box modal-sudoku-theme"><button class="modal-close" onclick="closeGame('sudoku')">✕</button><div id="sudoku-game-container"></div></div></div>
+<div id="modal-tetris" class="game-modal"><div class="modal-overlay" onclick="closeGame('tetris')"></div><div class="modal-box modal-tetris-theme" style="max-width:440px"><button class="modal-close" onclick="closeGame('tetris')">✕</button><div id="tetris-game-container"></div></div></div>
+<div id="modal-typing" class="game-modal"><div class="modal-overlay" onclick="closeGame('typing')"></div><div class="modal-box modal-typing-theme"><button class="modal-close" onclick="closeGame('typing')">✕</button><div id="typing-game-container"></div></div></div>
+<div id="modal-simon" class="game-modal"><div class="modal-overlay" onclick="closeGame('simon')"></div><div class="modal-box modal-simon-theme"><button class="modal-close" onclick="closeGame('simon')">✕</button><div id="simon-game-container"></div></div></div>
+
+<div id="modal-dino" class="game-modal"><div class="modal-overlay" onclick="closeGame('dino')"></div><div class="modal-box modal-dino-theme" style="max-width:860px;padding:20px"><button class="modal-close" onclick="closeGame('dino')">&#10005;</button><div id="dino-game-container"></div></div></div>
+
+<!-- USERNAME MODAL -->
+<div id="username-modal" class="username-modal">
+  <div class="modal-overlay" onclick="closeUsernameModal()"></div>
+  <div class="uname-box">
+    <div class="uname-title">👤 PLAYER NAME</div>
+    <div class="uname-sub">Masukkan nama kamu agar skor tersimpan dengan identitasmu!</div>
+    <input type="text" class="uname-input" id="uname-input" maxlength="12" placeholder="PLAYER_01" onkeydown="if(event.key==='Enter') saveUsername()"/>
+    <button class="uname-save-btn" onclick="saveUsername()">💾 SIMPAN NAMA</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   SOUND ENGINE (Web Audio API)
+   ========================================================= */
+let soundEnabled = true;
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone(freq, dur, type='square', vol=0.15) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+
+function sfxClick()   { playTone(800, 0.08, 'square', 0.1); }
+function sfxCorrect() { playTone(523, 0.05, 'sine'); setTimeout(() => playTone(659, 0.05, 'sine'), 60); setTimeout(() => playTone(784, 0.15, 'sine'), 120); }
+function sfxWrong()   { playTone(200, 0.1, 'sawtooth', 0.12); setTimeout(() => playTone(150, 0.15, 'sawtooth', 0.1), 100); }
+function sfxWin()     { [523,659,784,1047].forEach((f,i) => setTimeout(() => playTone(f, 0.2, 'sine'), i*100)); }
+function sfxGameOver(){ [300,250,200,150].forEach((f,i) => setTimeout(() => playTone(f, 0.15, 'sawtooth', 0.1), i*80)); }
+function sfxNewBest() { [784,880,988,1047].forEach((f,i) => setTimeout(() => playTone(f, 0.15, 'sine'), i*70)); }
+function sfxMole()    { playTone(440, 0.08, 'sine'); }
+function sfxTick()    { playTone(1200, 0.04, 'square', 0.05); }
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('sound-toggle');
+  btn.textContent = soundEnabled ? '🔊 SFX ON' : '🔇 SFX OFF';
+  btn.classList.toggle('muted', !soundEnabled);
+}
+
+/* =========================================================
+   CONFETTI ENGINE
+   ========================================================= */
+const confCanvas = document.getElementById('confetti-canvas');
+const confCtx = confCanvas.getContext('2d');
+let confParticles = [];
+
+function resizeConf() { confCanvas.width = window.innerWidth; confCanvas.height = window.innerHeight; }
+resizeConf(); window.addEventListener('resize', resizeConf);
+
+function launchConfetti() {
+  for (let i = 0; i < 120; i++) {
+    confParticles.push({
+      x: Math.random() * confCanvas.width, y: -20,
+      vx: (Math.random()-0.5)*6, vy: Math.random()*4+2,
+      color: ['#00d4ff','#ff2d78','#00ff9d','#ffe600','#b44fff','#ff6b00'][Math.floor(Math.random()*6)],
+      w: Math.random()*8+4, h: Math.random()*12+6,
+      rot: Math.random()*360, rotV: (Math.random()-0.5)*8,
+      life: 1
+    });
+  }
+  animateConf();
+}
+
+function animateConf() {
+  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  confParticles = confParticles.filter(p => p.life > 0);
+  confParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.1; p.rot += p.rotV;
+    p.life -= 0.008;
+    confCtx.save();
+    confCtx.globalAlpha = Math.max(0, p.life);
+    confCtx.translate(p.x, p.y); confCtx.rotate(p.rot * Math.PI/180);
+    confCtx.fillStyle = p.color;
+    confCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confCtx.restore();
+  });
+  if (confParticles.length > 0) requestAnimationFrame(animateConf);
+}
+
+/* =========================================================
+   PARTICLES BACKGROUND
+   ========================================================= */
+(function(){
+  const canvas = document.getElementById('particles-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  const COLORS = ['#00d4ff','#ff2d78','#00ff9d','#ffe600','#b44fff'];
+  function mkP() { return { x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-0.5)*0.4, vy:(Math.random()-0.5)*0.4, r:Math.random()*1.5+0.5, color:COLORS[Math.floor(Math.random()*COLORS.length)], alpha:Math.random()*0.5+0.1, pulse:Math.random()*Math.PI*2, pulseSpeed:Math.random()*0.01+0.005 }; }
+  function init() { resize(); particles = Array.from({length:80}, mkP); }
+  function draw() {
+    ctx.clearRect(0,0,W,H);
+    for (let i=0;i<particles.length;i++) for (let j=i+1;j<particles.length;j++) { const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, d=Math.sqrt(dx*dx+dy*dy); if(d<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(100,120,255,${0.04*(1-d/120)})`;ctx.lineWidth=0.5;ctx.stroke();}}
+    particles.forEach(p => { p.pulse+=p.pulseSpeed; const a=p.alpha*(0.7+0.3*Math.sin(p.pulse)); ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.color+Math.round(a*255).toString(16).padStart(2,'0');ctx.fill(); p.x+=p.vx;p.y+=p.vy; if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0; });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', resize); init(); draw();
+})();
+
+/* =========================================================
+   USERNAME
+   ========================================================= */
+let playerName = localStorage.getItem('arcade_username') || '';
+function openUsernameModal() {
+  document.getElementById('username-modal').classList.add('active');
+  document.getElementById('uname-input').value = playerName;
+  setTimeout(() => document.getElementById('uname-input').focus(), 100);
+}
+function closeUsernameModal() { document.getElementById('username-modal').classList.remove('active'); }
+function saveUsername() {
+  const val = document.getElementById('uname-input').value.trim().toUpperCase().replace(/[^A-Z0-9_]/g,'').slice(0,12);
+  playerName = val || 'PLAYER_01';
+  localStorage.setItem('arcade_username', playerName);
+  document.getElementById('username-display').textContent = '👤 ' + playerName;
+  closeUsernameModal();
+}
+function initUsername() {
+  if (playerName) document.getElementById('username-display').textContent = '👤 ' + playerName;
+}
+
+/* =========================================================
+   SHARE SCORE
+   ========================================================= */
+const scoreLabels = { guess:'pts', memory:'s', click:'CPS', word:'pts', reaction:'ms', math:'pts', snake:'pts', mole:'pts', color:'pts', sudoku:'s', tetris:'pts' };
+const scoreKeys = { guess:'arcade_guess_best', memory:'arcade_memory_best', click:'arcade_click_best', word:'arcade_word_best', reaction:'arcade_reaction_best', math:'arcade_math_best', snake:'arcade_snake_best', mole:'arcade_mole_best', color:'arcade_color_best', dino:'arcade_dino_best', sudoku:'arcade_sudoku_best', tetris:'arcade_tetris_best' };
+
+function shareScore(game) {
+  const val = localStorage.getItem(scoreKeys[game]);
+  if (!val) { alert('Belum ada skor untuk game ini!'); return; }
+  const name = playerName || 'PLAYER_01';
+  const text = `🎮 ${name} — ${game.toUpperCase()} SCORE: ${val} ${scoreLabels[game]}\n🕹️ Play at Pixel Ardcade!`;
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showCopyToast());
+  else { const el = document.createElement('textarea'); el.value = text; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el); showCopyToast(); }
+}
+
+function showCopyToast() {
+  const t = document.createElement('div');
+  t.className = 'ach-toast';
+  t.innerHTML = '<div class="ach-toast-icon">📋</div><div class="ach-toast-text"><div class="ach-toast-title">COPIED!</div><div class="ach-toast-name">Skor disalin ke clipboard</div></div>';
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('hiding'); setTimeout(() => t.remove(), 400); }, 2000);
+}
+
+/* =========================================================
+   ACHIEVEMENTS
+   ========================================================= */
+const ACHIEVEMENTS = [
+  { id:'first_win', icon:'🏆', name:'First Win', desc:'Selesaikan game pertamamu', check: () => Object.values(scoreKeys).some(k => localStorage.getItem(k)) },
+  { id:'click_demon', icon:'⚡', name:'Speed Demon', desc:'Capai 70+ CPS di Click Speed Test', check: () => parseFloat(localStorage.getItem('arcade_click_best')||0) >= 70 },
+  { id:'perfect_memory', icon:'🧠', name:'Perfect Memory', desc:'Selesaikan Memory Game < 30 detik', check: () => { const b = parseInt(localStorage.getItem('arcade_memory_best')||999); return b > 0 && b < 30; } },
+  { id:'math_genius', icon:'🧮', name:'Math Genius', desc:'Capai 700+ poin di Math Rush', check: () => parseInt(localStorage.getItem('arcade_math_best')||0) >= 700 },
+  { id:'reflexes', icon:'🎯', name:'Reflex King', desc:'Reaction time < 220ms', check: () => { const b = parseInt(localStorage.getItem('arcade_reaction_best')||9999); return b > 0 && b < 220; } },
+  { id:'snake_legend', icon:'🐍', name:'Snake Legend', desc:'Capai skor 50+ di Snake', check: () => parseInt(localStorage.getItem('arcade_snake_best')||0) >= 50 },
+  { id:'mole_master', icon:'🐹', name:'Mole Master', desc:'Capai 40+ pukulan di Whack-a-Mole', check: () => parseInt(localStorage.getItem('arcade_mole_best')||0) >= 40 },
+  { id:'color_expert', icon:'🎨', name:'Stroop Expert', desc:'Capai 50+ skor di Color Match', check: () => parseInt(localStorage.getItem('arcade_color_best')||0) >= 50 },
+  { id:'dino_runner', icon:'🦕', name:'Dino Runner', desc:'Capai skor 1000+ di Dino Blast', check: () => parseInt(localStorage.getItem('arcade_dino_best')||0) >= 1000 },
+  { id:'sudoku_master', icon:'🧩', name:'Sudoku Master', desc:'Selesaikan Sudoku dalam < 5 menit', check: () => { const b = parseInt(localStorage.getItem('arcade_sudoku_best')||9999); return b > 0 && b < 300; } },
+  { id:'tetris_king', icon:'🎮', name:'Tetris King', desc:'Capai 5000+ skor di Tetris', check: () => parseInt(localStorage.getItem('arcade_tetris_best')||0) >= 5000 },
+  { id:'all_games', icon:'💎', name:'Game Hunter', desc:'Mainkan semua 14 game', check: () => Object.values(scoreKeys).every(k => localStorage.getItem(k)) },
+  { id:'legend', icon:'👑', name:'LEGEND', desc:'Buka semua achievement lainnya', check: () => { const others = ACHIEVEMENTS.slice(0,-1); return others.every(a => a.check()); } },
+  { id:'fast_fingers', icon:'⌨️', name:'Fast Fingers', desc:'Capai 80+ WPM di Typing Test', check: () => parseInt(localStorage.getItem('arcade_typing_best')||0) >= 80 },
+  { id:'memory_god', icon:'🎯', name:'Simon Legend', desc:'Capai Level 15+ di Simon Says', check: () => parseInt(localStorage.getItem('arcade_simon_best')||0) >= 15 },
+];
+
+function renderAchievements() {
+  const grid = document.getElementById('ach-grid');
+  const unlocked = ACHIEVEMENTS.filter(a => a.check());
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const on = a.check();
+    return `<div class="ach-card ${on?'unlocked':''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-info">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+        ${on ? '<div class="ach-badge">✅ UNLOCKED</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function checkNewAchievements(previous) {
+  ACHIEVEMENTS.forEach(a => {
+    const wasUnlocked = previous.includes(a.id);
+    const isNowUnlocked = a.check();
+    if (!wasUnlocked && isNowUnlocked) showAchievementToast(a);
+  });
+}
+
+function getUnlockedIds() { return ACHIEVEMENTS.filter(a => a.check()).map(a => a.id); }
+
+function showAchievementToast(ach) {
+  sfxNewBest();
+  const t = document.createElement('div');
+  t.className = 'ach-toast';
+  t.innerHTML = `<div class="ach-toast-icon">${ach.icon}</div><div class="ach-toast-text"><div class="ach-toast-title">ACHIEVEMENT UNLOCKED!</div><div class="ach-toast-name">${ach.name}</div></div>`;
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('hiding'); setTimeout(() => t.remove(), 400); }, 3000);
+}
+
+/* =========================================================
+   DIFFICULTY SYSTEM
+   ========================================================= */
+const difficulties = { guess:'normal', memory:'normal', math:'normal', sudoku:'normal' };
+
+function setDiff(game, diff, el) {
+  difficulties[game] = diff;
+  const sel = document.getElementById('diff-'+game);
+  if (!sel) return;
+  sel.querySelectorAll('.diff-btn').forEach(b => {
+    b.style.borderColor=''; b.style.color=''; b.style.background='';
+  });
+  el.style.borderColor = diff==='easy'?'var(--neon-green)':diff==='hard'?'var(--neon-pink)':'var(--neon-yellow)';
+  el.style.color = diff==='easy'?'var(--neon-green)':diff==='hard'?'var(--neon-pink)':'var(--neon-yellow)';
+  el.style.background = diff==='easy'?'rgba(0,255,157,0.08)':diff==='hard'?'rgba(255,45,120,0.08)':'rgba(255,230,0,0.08)';
+  if (game==='guess') {
+    const maxMap = {easy:15,normal:10,hard:7};
+    document.getElementById('guess-max-tries').textContent = maxMap[diff]+'x';
+  }
+  if (game==='memory') {
+    const pairMap = {easy:'6 Pair',normal:'8 Pair',hard:'10 Pair'};
+    document.getElementById('memory-pairs').textContent = pairMap[diff];
+  }
+}
+
+/* =========================================================
+   DAILY CHALLENGE
+   ========================================================= */
+const DAILY_GAMES = ['guess','memory','click','word','reaction','math','snake','mole','color','dino','sudoku','tetris'];
+const DAILY_ICONS = { guess:'🔢', memory:'🧠', click:'⚡', word:'📝', reaction:'🎯', math:'🧮', snake:'🐍', mole:'🐹', color:'🎨', dino:'🦕', sudoku:'🧩', tetris:'🎮' };
+const DAILY_NAMES = { guess:'TEBAK ANGKA', memory:'MEMORY GAME', click:'CLICK SPEED', word:'WORD SCRAMBLE', reaction:'REACTION TIME', math:'MATH RUSH', snake:'SNAKE GAME', mole:'WHACK-A-MOLE', color:'COLOR MATCH', dino:'DINO BLAST', sudoku:'SUDOKU PUZZLE', tetris:'TETRIS CLASSIC' };
+
+function initDailyChallenge() {
+  const today = new Date();
+  const seed = today.getFullYear()*10000 + (today.getMonth()+1)*100 + today.getDate();
+  const gameIdx = seed % DAILY_GAMES.length;
+  const dailyGame = DAILY_GAMES[gameIdx];
+  const diffs = ['easy','normal','hard'];
+  const dailyDiff = diffs[seed % 3];
+
+  document.getElementById('daily-icon').textContent = DAILY_ICONS[dailyGame];
+  document.getElementById('daily-name').textContent = DAILY_NAMES[dailyGame];
+  document.getElementById('daily-diff-txt').textContent = 'MODE: ' + dailyDiff.toUpperCase();
+  document.getElementById('daily-play-btn').onclick = () => { openGame(dailyGame); };
+
+  function updateCountdown() {
+    const now = new Date();
+    const midnight = new Date(now); midnight.setHours(24,0,0,0);
+    const diff = midnight - now;
+    const h = Math.floor(diff/3600000).toString().padStart(2,'0');
+    const m = Math.floor((diff%3600000)/60000).toString().padStart(2,'0');
+    const s = Math.floor((diff%60000)/1000).toString().padStart(2,'0');
+    document.getElementById('daily-countdown').textContent = `${h}:${m}:${s}`;
+  }
+  updateCountdown(); setInterval(updateCountdown, 1000);
+}
+
+/* =========================================================
+   MODAL SYSTEM
+   ========================================================= */
+function openGame(gameId) {
+  document.querySelectorAll('.game-modal.active').forEach(m => m.classList.remove('active'));
+  const modal = document.getElementById('modal-'+gameId);
+  if (!modal) return;
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  sfxClick();
+  switch(gameId) {
+    case 'guess':    GuessGame.init();    break;
+    case 'memory':   MemoryGame.init();   break;
+    case 'click':    ClickGame.init();    break;
+    case 'word':     WordGame.init();     break;
+    case 'reaction': ReactionGame.init(); break;
+    case 'math':     MathGame.init();     break;
+    case 'snake':    SnakeGame.init();    break;
+    case 'mole':     MoleGame.init();     break;
+    case 'color':    ColorGame.init();    break;
+    case 'dino':     DinoGame.init();     break;
+    case 'sudoku':   SudokuGame.init();   break;
+    case 'tetris':   TetrisGame.init();   break;
+    case 'typing':   TypingGame.init();   break;
+    case 'simon':    SimonGame.init();    break;
+  }
+}
+
+function closeGame(gameId) {
+  const modal = document.getElementById('modal-'+gameId);
+  if (modal) modal.classList.remove('active');
+  document.body.style.overflow = '';
+  if (gameId === 'snake') SnakeGame.stop();
+  if (gameId === 'tetris') TetrisGame.stop();
+  loadSavedScores(); renderAchievements();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.game-modal.active').forEach(m => closeGame(m.id.replace('modal-','')));
+});
+
+/* =========================================================
+   LEADERBOARD & SCORES
+   ========================================================= */
+function loadSavedScores() {
+  const s = k => localStorage.getItem(k);
+  const el = id => document.getElementById(id);
+  if (s('arcade_guess_best')) { [el('best-guess'),el('lb-guess')].forEach(e=>e&&(e.textContent=s('arcade_guess_best')+' pts')); }
+  if (s('arcade_memory_best')) { const v=formatTime(parseInt(s('arcade_memory_best'))); [el('best-memory'),el('lb-memory')].forEach(e=>e&&(e.textContent=v)); }
+  if (s('arcade_click_best')) { [el('best-click'),el('lb-click')].forEach(e=>e&&(e.textContent=s('arcade_click_best')+' CPS')); }
+  if (s('arcade_word_best')) { [el('best-word'),el('lb-word')].forEach(e=>e&&(e.textContent=s('arcade_word_best')+' pts')); }
+  if (s('arcade_reaction_best')) { [el('best-reaction'),el('lb-reaction')].forEach(e=>e&&(e.textContent=s('arcade_reaction_best')+' ms')); }
+  if (s('arcade_math_best')) { [el('best-math'),el('lb-math')].forEach(e=>e&&(e.textContent=s('arcade_math_best')+' pts')); }
+  if (s('arcade_snake_best')) { [el('best-snake'),el('lb-snake')].forEach(e=>e&&(e.textContent=s('arcade_snake_best')+' pts')); }
+  if (s('arcade_mole_best')) { [el('best-mole'),el('lb-mole')].forEach(e=>e&&(e.textContent=s('arcade_mole_best')+' pts')); }
+  if (s('arcade_color_best')) { [el('best-color'),el('lb-color')].forEach(e=>e&&(e.textContent=s('arcade_color_best')+' pts')); }
+  if (s('arcade_dino_best')) { [el('best-dino'),el('lb-dino')].forEach(e=>e&&(e.textContent=s('arcade_dino_best')+' pts')); }
+  if (s('arcade_sudoku_best')) { const v=formatTime(parseInt(s('arcade_sudoku_best'))); [el('best-sudoku'),el('lb-sudoku')].forEach(e=>e&&(e.textContent=v)); }
+  if (s('arcade_tetris_best')) { [el('best-tetris'),el('lb-tetris')].forEach(e=>e&&(e.textContent=s('arcade_tetris_best')+' pts')); }
+  if (s('arcade_typing_best')) { [el('best-typing'),el('lb-typing')].forEach(e=>e&&(e.textContent=s('arcade_typing_best')+' WPM')); }
+  if (s('arcade_simon_best'))  { [el('best-simon'),el('lb-simon')].forEach(e=>e&&(e.textContent='Lvl '+s('arcade_simon_best'))); }
+  updateGlobalTopScore();
+}
+
+function updateGlobalTopScore() {
+  const scores = [
+    parseFloat(localStorage.getItem('arcade_click_best')||0)*10,
+    parseInt(localStorage.getItem('arcade_guess_best')||0),
+    parseInt(localStorage.getItem('arcade_word_best')||0),
+    parseInt(localStorage.getItem('arcade_math_best')||0),
+    parseInt(localStorage.getItem('arcade_snake_best')||0),
+    parseInt(localStorage.getItem('arcade_mole_best')||0),
+    parseInt(localStorage.getItem('arcade_color_best')||0),
+    parseInt(localStorage.getItem('arcade_dino_best')||0),
+    parseInt(localStorage.getItem('arcade_tetris_best')||0),
+  ];
+  const total = Math.round(scores.reduce((a,b)=>a+b,0));
+  const el = document.getElementById('global-top-score');
+  if (el) el.textContent = total > 0 ? total.toString().padStart(4,'0') : '---';
+}
+
+function formatTime(secs) { const m=Math.floor(secs/60), s=secs%60; return m>0?`${m}m ${s}s`:`${s}s`; }
+
+function onScoreUpdate(game) {
+  const prev = getUnlockedIds();
+  loadSavedScores(); renderAchievements();
+  checkNewAchievements(prev);
+}
+
+/* =========================================================
+   CARD ANIMATIONS
+   ========================================================= */
+function animateCards() {
+  document.querySelectorAll('.game-card').forEach((card, i) => {
+    card.style.opacity='0'; card.style.transform='translateY(40px)'; card.style.transition='none';
+    setTimeout(() => { card.style.transition='opacity 0.5s ease,transform 0.5s cubic-bezier(0.34,1.56,0.64,1)'; card.style.opacity='1'; card.style.transform='translateY(0)'; }, 200+i*80);
+  });
+}
+
+/* =========================================================
+   GAME 1: TEBAK ANGKA
+   ========================================================= */
+const GuessGame = (() => {
+  const SK = 'arcade_guess_best';
+  let secret=0, tries=0, gameOver=false, history=[], maxTries=10;
+
+  function getBest() { return parseInt(localStorage.getItem(SK)||'0'); }
+  function saveBest(s) { if(s>getBest()){localStorage.setItem(SK,s);return true;}return false; }
+  function calcScore(t) { return Math.max(100-(t-1)*10,10); }
+  function getFeedback(g) {
+    const diff=Math.abs(g-secret);
+    if(g===secret) return {type:'correct',msg:`🎯 BENAR! Angkanya adalah ${secret}!`};
+    let heat=diff<=5?'🔥🔥🔥 SANGAT PANAS!':diff<=10?'🔥🔥 PANAS!':diff<=20?'🔥 HANGAT':diff<=40?'❄️ DINGIN':'🧊 SANGAT DINGIN!';
+    return g>secret?{type:'big',msg:`⬇️ Terlalu besar! ${heat}`}:{type:'small',msg:`⬆️ Terlalu kecil! ${heat}`};
+  }
+  function render() {
+    const best=getBest(), diff=difficulties.guess;
+    const rangeMap={easy:50,normal:100,hard:200}; const range=rangeMap[diff];
+    const triesMap={easy:15,normal:10,hard:7}; maxTries=triesMap[diff];
+    return `<div class="guess-game"><div class="game-title">🔢 TEBAK ANGKA</div>
+    <div style="text-align:center;margin-bottom:8px"><span class="diff-indicator diff-${diff}">${diff.toUpperCase()} — 1 to ${range} — ${maxTries} tries</span></div>
+    <div class="mystery-box" id="gg-mystery"><span class="q-mark" id="gg-qmark">?</span></div>
+    <div class="stats-row"><div class="stat-pill"><div class="sp-val" id="gg-tries">0</div><div class="sp-lbl">PERCOBAAN</div></div><div class="stat-pill"><div class="sp-val" id="gg-left">${maxTries}</div><div class="sp-lbl">SISA</div></div><div class="stat-pill"><div class="sp-val">${best||'---'}</div><div class="sp-lbl">BEST</div></div></div>
+    <div class="attempts-bar" id="gg-dots">${Array(maxTries).fill('<div class="attempt-dot"></div>').join('')}</div>
+    <div class="feedback-area" id="gg-feedback"></div>
+    <div class="input-row" id="gg-input-row"><input type="number" min="1" max="${range}" class="num-input" id="gg-input" placeholder="1–${range}" onkeydown="if(event.key==='Enter')GuessGame.submit()"/><button class="submit-btn" onclick="GuessGame.submit()">TEBAK</button></div>
+    <div class="history-list" id="gg-history" style="display:none"></div>
+    <div id="gg-result" style="display:none;text-align:center;padding:10px 0"><div class="score-display" id="gg-score-val"></div><div class="best-score-badge" id="gg-best-badge"></div><button class="restart-btn" onclick="GuessGame.init()">🔄 MAIN LAGI</button></div></div>`;
+  }
+  function init() {
+    const diff=difficulties.guess, rangeMap={easy:50,normal:100,hard:200};
+    secret=Math.floor(Math.random()*rangeMap[diff])+1; tries=0; gameOver=false; history=[];
+    document.getElementById('guess-game-container').innerHTML=render();
+    document.getElementById('gg-input').focus();
+  }
+  function submit() {
+    if(gameOver) return;
+    const input=document.getElementById('gg-input'); const val=parseInt(input.value);
+    const diff=difficulties.guess, rangeMap={easy:50,normal:100,hard:200}, range=rangeMap[diff];
+    if(isNaN(val)||val<1||val>range){showFeedback({type:'error',msg:`⚠️ Masukkan 1–${range}!`});return;}
+    sfxClick(); tries++; input.value='';
+    const fb=getFeedback(val); history.unshift({val,type:fb.type});
+    updateDot(tries-1,fb.type==='correct'?'correct':'used'); updateStats(); showFeedback(fb); updateHistory();
+    if(fb.type==='correct'){sfxCorrect();endGame(true);}else if(tries>=maxTries){sfxWrong();endGame(false);}
+    if(!gameOver) input.focus();
+  }
+  function updateStats(){document.getElementById('gg-tries').textContent=tries;document.getElementById('gg-left').textContent=maxTries-tries;}
+  function updateDot(i,cls){const d=document.querySelectorAll('.attempt-dot');if(d[i])d[i].className=`attempt-dot ${cls}`;}
+  function showFeedback(fb){const a=document.getElementById('gg-feedback');const c={correct:'feedback-correct',big:'feedback-too-big',small:'feedback-too-small',lose:'feedback-lose',error:'feedback-too-big'}[fb.type]||'';a.innerHTML=`<div class="feedback-msg ${c}">${fb.msg}</div>`;}
+  function updateHistory(){const el=document.getElementById('gg-history');if(history.length>0)el.style.display='block';const colors={correct:'#00ff9d',big:'#ff6b00',small:'#00d4ff'};const arrows={correct:'✅',big:'⬇️',small:'⬆️'};el.innerHTML=history.map((h,i)=>`<div class="history-item"><span style="color:${colors[h.type]||'#fff'}">${arrows[h.type]||''} #${tries-i}: <strong>${h.val}</strong></span></div>`).join('');}
+  function endGame(won) {
+    gameOver=true; document.getElementById('gg-input-row').style.display='none';
+    if(!won){document.querySelectorAll('.attempt-dot').forEach((d,i)=>{if(i>=tries-1)d.classList.add('fail');});}
+    const resultEl=document.getElementById('gg-result'),scoreEl=document.getElementById('gg-score-val'),badgeEl=document.getElementById('gg-best-badge'),mystEl=document.getElementById('gg-mystery'),qEl=document.getElementById('gg-qmark');
+    mystEl.classList.add('revealed'); qEl.textContent=secret;
+    if(won){const score=calcScore(tries);const isNew=saveBest(score);showFeedback({type:'correct',msg:`🏆 SELAMAT! Menang dalam ${tries} percobaan!`});scoreEl.textContent=`🏆 SKOR: ${score}`;badgeEl.textContent=isNew?'⭐ NEW BEST! ⭐':`🏅 BEST: ${getBest()}`;if(isNew)launchConfetti();}
+    else{showFeedback({type:'lose',msg:`💀 GAME OVER! Angkanya adalah ${secret}!`});scoreEl.textContent='😵 NUPP';badgeEl.textContent=`🏅 BEST: ${getBest()||'---'}`;sfxGameOver();}
+    resultEl.style.display='block'; onScoreUpdate('guess');
+  }
+  return {init,submit};
+})();
+
+/* =========================================================
+   GAME 2: MEMORY GAME
+   ========================================================= */
+const MemoryGame = (() => {
+  const SK='arcade_memory_best';
+  const ALL_EMOJIS=['🦊','🐉','🌙','⚡','🎮','💎','🔥','🎯','🐸','🦋'];
+  let cards=[],flipped=[],matched=0,moves=0,timerInt=null,startTime=null,elapsed=0,started=false,locked=false,numPairs=8;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){const p=getBest();if(!p||s<p){localStorage.setItem(SK,s);return true;}return false;}
+  function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function render(){
+    const best=getBest(),diff=difficulties.memory;
+    const pairMap={easy:6,normal:8,hard:10}; numPairs=pairMap[diff];
+    const emojis=ALL_EMOJIS.slice(0,numPairs);
+    cards=shuffle([...emojis,...emojis]).map((emoji,idx)=>({id:idx,emoji,isFlipped:false,isMatched:false}));
+    const cols=numPairs<=6?3:numPairs<=8?4:5;
+    return `<div class="memory-game"><div class="game-title">🧠 MEMORY GAME</div>
+    <div style="text-align:center;margin-bottom:8px"><span class="diff-indicator diff-${diff}">${diff.toUpperCase()} — ${numPairs} PAIRS</span></div>
+    <div class="mem-stats"><div class="mem-stat"><div class="ms-val" id="mem-timer">0s</div><div class="ms-lbl">WAKTU</div></div><div class="mem-stat"><div class="ms-val" id="mem-moves">0</div><div class="ms-lbl">LANGKAH</div></div><div class="mem-stat"><div class="ms-val" id="mem-matched">0/${numPairs}</div><div class="ms-lbl">COCOK</div></div><div class="mem-stat"><div class="ms-val">${best?formatTime(best):'---'}</div><div class="ms-lbl">BEST</div></div></div>
+    <div class="mem-board" id="mem-board" style="grid-template-columns:repeat(${cols},1fr)">${cards.map(c=>`<div class="memory-game mem-card" id="mcard-${c.id}" onclick="MemoryGame.flip(${c.id})"><div class="mem-card-inner"><div class="mem-card-front">?</div><div class="mem-card-back">${c.emoji}</div></div></div>`).join('')}</div>
+    <button class="mem-restart-btn" onclick="MemoryGame.init()">🔄 MAIN LAGI</button></div>`;
+  }
+  function init(){flipped=[];matched=0;moves=0;started=false;locked=false;elapsed=0;clearInterval(timerInt);document.getElementById('memory-game-container').innerHTML=render();}
+  function startTimer(){if(started)return;started=true;startTime=Date.now();timerInt=setInterval(()=>{elapsed=Math.floor((Date.now()-startTime)/1000);const el=document.getElementById('mem-timer');if(el)el.textContent=formatTime(elapsed);},500);}
+  function flip(id){
+    if(locked)return;const card=cards.find(c=>c.id===id);if(!card||card.isFlipped||card.isMatched)return;
+    sfxClick(); startTimer(); card.isFlipped=true;
+    const el=document.getElementById(`mcard-${id}`);el.classList.add('flipped');flipped.push(card);
+    if(flipped.length===2){locked=true;moves++;const movEl=document.getElementById('mem-moves');if(movEl)movEl.textContent=moves;
+      const[a,b]=flipped;
+      if(a.emoji===b.emoji){setTimeout(()=>{document.getElementById(`mcard-${a.id}`).classList.add('matched');document.getElementById(`mcard-${b.id}`).classList.add('matched');a.isMatched=b.isMatched=true;matched++;const matchEl=document.getElementById('mem-matched');if(matchEl)matchEl.textContent=`${matched}/${numPairs}`;flipped=[];locked=false;sfxCorrect();if(matched===numPairs)endGame();},400);}
+      else{setTimeout(()=>{[a,b].forEach(c=>{const e=document.getElementById(`mcard-${c.id}`);if(e)e.classList.remove('flipped');c.isFlipped=false;});flipped=[];locked=false;sfxWrong();},900);}
+    }
+  }
+  function endGame(){clearInterval(timerInt);const isNew=saveBest(elapsed);sfxWin();if(isNew)launchConfetti();
+    setTimeout(()=>{const board=document.getElementById('mem-board');if(!board)return;board.insertAdjacentHTML('afterend',`<div style="text-align:center;padding:16px 0;animation:slideDown 0.5s ease"><div style="font-family:var(--font-display);font-size:2rem;font-weight:900;color:var(--neon-green);text-shadow:0 0 30px rgba(0,255,157,0.6)">🏆 SELESAI!</div><div style="font-family:var(--font-display);font-size:1rem;color:var(--text-muted);margin:8px 0">Waktu: <span style="color:var(--neon-green)">${formatTime(elapsed)}</span> | Langkah: <span style="color:var(--neon-green)">${moves}</span></div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);margin:6px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}</div>`);onScoreUpdate('memory');},500);
+  }
+  return {init,flip};
+})();
+
+/* =========================================================
+   GAME 3: CLICK SPEED TEST
+   ========================================================= */
+const ClickGame = (() => {
+  const SK='arcade_click_best'; const DUR=10;
+  let clicks=0,gameActive=false,timeLeft=DUR,timerInt=null,startTime=null;
+  function getBest(){return parseFloat(localStorage.getItem(SK)||'0');}
+  function saveBest(c){if(c>getBest()){localStorage.setItem(SK,c.toFixed(2));return true;}return false;}
+  function render(){const best=getBest();return `<div class="click-game"><div class="game-title">⚡ CLICK SPEED TEST</div>
+    <div class="click-arena" id="click-arena" onclick="ClickGame.handleClick(event)"><div class="arena-inner"><div class="arena-emoji" id="click-emoji">⚡</div><div class="arena-text" id="click-arena-text">KLIK UNTUK MULAI</div></div></div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="click-timer-bar" style="width:100%"></div></div>
+    <div class="click-stats"><div class="cs-box"><div class="cs-val" id="click-count">0</div><div class="cs-lbl">KLIK</div></div><div class="cs-box"><div class="cs-val" id="click-cps">0.0</div><div class="cs-lbl">CPS</div></div><div class="cs-box"><div class="cs-val" id="click-time">${DUR}.0</div><div class="cs-lbl">DETIK</div></div></div>
+    <div id="click-best-badge" style="font-family:var(--font-pixel);font-size:0.42rem;color:var(--neon-yellow);letter-spacing:1px;text-align:center;margin-bottom:10px;${best?'':'visibility:hidden'}">🏅 BEST: ${best?best+' CPS':'---'}</div>
+    <button class="click-start-btn" id="click-action-btn" onclick="ClickGame.startOrRestart()">⚡ MULAI!</button></div>`;}
+  function init(){clicks=0;gameActive=false;timeLeft=DUR;clearInterval(timerInt);document.getElementById('click-game-container').innerHTML=render();}
+  function startOrRestart(){if(gameActive)return;init();setTimeout(()=>{clicks=0;gameActive=true;timeLeft=DUR;startTime=Date.now();const btn=document.getElementById('click-action-btn');if(btn)btn.style.display='none';const textEl=document.getElementById('click-arena-text');if(textEl)textEl.textContent='KLIK! KLIK! KLIK!';
+    timerInt=setInterval(()=>{const elapsed=(Date.now()-startTime)/1000;timeLeft=Math.max(0,DUR-elapsed);const bar=document.getElementById('click-timer-bar'),timeEl=document.getElementById('click-time'),cpsEl=document.getElementById('click-cps');
+      if(bar)bar.style.width=`${(timeLeft/DUR)*100}%`;if(timeEl)timeEl.textContent=timeLeft.toFixed(1);if(cpsEl)cpsEl.textContent=elapsed>0?(clicks/elapsed).toFixed(1):'0.0';
+      if(timeLeft<3&&bar)bar.style.background='var(--neon-pink)';else if(timeLeft<5&&bar)bar.style.background='var(--neon-orange)';
+      if(timeLeft<=0){clearInterval(timerInt);endGame();}},50);},50);}
+  function handleClick(event){if(!gameActive)return;clicks++;sfxClick();const countEl=document.getElementById('click-count');if(countEl)countEl.textContent=clicks;createRipple(event);const em=document.getElementById('click-emoji');if(em){em.style.transform='scale(0.8)';setTimeout(()=>{if(em)em.style.transform='scale(1)';},80);}}
+  function createRipple(e){const arena=document.getElementById('click-arena');if(!arena)return;const rect=arena.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top,size=40,r=document.createElement('span');r.className='ripple';r.style.cssText=`width:${size}px;height:${size}px;left:${x-size/2}px;top:${y-size/2}px;`;arena.appendChild(r);setTimeout(()=>r.remove(),600);}
+  function endGame(){gameActive=false;const finalCPS=parseFloat((clicks/DUR).toFixed(2));const isNew=saveBest(finalCPS);const em=document.getElementById('click-emoji'),textEl=document.getElementById('click-arena-text'),btn=document.getElementById('click-action-btn'),badgeEl=document.getElementById('click-best-badge');
+    if(em)em.textContent=finalCPS>=10?'🏆':finalCPS>=6?'⭐':'😤';let rating=finalCPS>=12?'💎 LEGENDARY!':finalCPS>=10?'🏆 PRO GAMER!':finalCPS>=7?'⭐ BAGUS!':finalCPS>=4?'👍 LUMAYAN!':'😅 SOLWHAND WKWKWK!';if(textEl)textEl.textContent=rating;
+    if(btn){btn.style.display='block';btn.textContent='🔄 MAIN LAGI';btn.onclick=()=>init();}if(badgeEl){badgeEl.style.visibility='visible';badgeEl.textContent=isNew?`⭐ NEW BEST: ${finalCPS} CPS! ⭐`:`🏅 BEST: ${getBest()} CPS`;}
+    const cpsEl=document.getElementById('click-cps');if(cpsEl){cpsEl.textContent=finalCPS;cpsEl.style.color='var(--neon-green)';}
+    if(isNew){sfxWin();launchConfetti();}else{sfxCorrect();}onScoreUpdate('click');}
+  return {init,handleClick,startOrRestart};
+})();
+
+/* =========================================================
+   GAME 4: WORD SCRAMBLE
+   ========================================================= */
+const WordGame = (() => {
+  const SK='arcade_word_best'; const TOTAL=10; const TIME=15;
+  const WORD_BANK=[{word:'MATAHARI',hint:'Benda langit yang bersinar'},{word:'KOMPUTER',hint:'Mesin elektronik untuk data'},{word:'PERPUSTAKAAN',hint:'Tempat membaca buku'},{word:'PENERBANGAN',hint:'Kegiatan pesawat'},{word:'DINOSAURUS',hint:'Reptil raksasa prasejarah'},{word:'SEMANGKA',hint:'Buah besar merah & hijau'},{word:'INDONESIA',hint:'Negara kepulauan kita'},{word:'TELEPON',hint:'Alat komunikasi jarak jauh'},{word:'KEYBOARD',hint:'Papan ketik komputer'},{word:'BINTANG',hint:'Titik cahaya langit malam'},{word:'KUCING',hint:'Hewan yang mengeong'},{word:'RUMAH',hint:'Tempat tinggal'},{word:'GAJAH',hint:'Mamalia terbesar darat'},{word:'NAGA',hint:'Makhluk mitologi bersayap'},{word:'BUNGA',hint:'Organ reproduksi tumbuhan'},{word:'LANGIT',hint:'Area di atas kepala'},{word:'MOBIL',hint:'Kendaraan roda empat'},{word:'JAMBU',hint:'Buah tropis segar'},{word:'PERTUMBUHAN',hint:'Proses menjadi lebih besar'},{word:'KOMPAS',hint:'Alat penunjuk arah'},{word:'KUPU_KUPU',hint:'Serangga bersayap warna-warni'},{word:'ASTRONOT',hint:'Penjelajah luar angkasa'},{word:'BOROBUDUR',hint:'Candi Buddha terbesar di dunia'},{word:'CAKRAWALA',hint:'Garis langit bertemu bumi'},{word:'DRAGONFLY',hint:'Nama lain serangga capung'},{word:'ESKALATOR',hint:'Tangga berjalan di mal'},{word:'FOTOGRAFI',hint:'Seni mengambil gambar dengan kamera'},{word:'GELOMBANG',hint:'Gerakan air laut bergulung'},{word:'HELIKOPTER',hint:'Pesawat dengan baling-baling di atas'},{word:'INSTRUMEN',hint:'Alat musik atau alat teknis'},{word:'JEMBATAN',hint:'Konstruksi menyeberangi sungai'},{word:'KANGGURU',hint:'Hewan berkantung dari Australia'},{word:'LABIRIN',hint:'Jalan berliku yang membingungkan'},{word:'NAVIGASI',hint:'Penentuan posisi & arah'},{word:'OKSIGEN',hint:'Gas untuk bernapas'},{word:'PELANGI',hint:'Lengkungan warna setelah hujan'},{word:'QUARTZ',hint:'Mineral kristal dalam jam'},{word:'RESTORAN',hint:'Tempat makan umum'},{word:'SAMUDERA',hint:'Lautan yang sangat luas'},{word:'TELESKOP',hint:'Melihat benda langit yang jauh'},{word:'UNIVERSITAS',hint:'Lembaga pendidikan tinggi'},{word:'VAKSINASI',hint:'Imunisasi untuk kekebalan tubuh'},{word:'WAKTU',hint:'Ditunjukkan oleh jam'},{word:'XYLOFON',hint:'Alat musik pukul dari kayu'},{word:'YOGURT',hint:'Olahan susu yang difermentasi'},{word:'ZEBRA',hint:'Kuda bergaris hitam putih'},{word:'MARS',hint:'Planet Merah tata surya'},{word:'PRAMUKA',hint:'Organisasi kepanduan Indonesia'},{word:'SAKSOFON',hint:'Alat musik tiup dari logam'},{word:'KULKAS',hint:'Lemari pendingin makanan'},{word:'MERPATI',hint:'Burung simbol perdamaian'},{word:'COKLAT',hint:'Makanan manis dari biji kakao'},{word:'BAKSO',hint:'Bola daging sapi rebus'},{word:'KENTANG',hint:'Umbi untuk french fries'},{word:'PANDA',hint:'Beruang pemakan bambu'},{word:'KERETA',hint:'Transportasi di atas rel'},{word:'SATE',hint:'Daging tusuk yang dibakar'},{word:'PELUIT',hint:'Bunyi nyaring saat ditiup'},{word:'PAYUNG',hint:'Pelindung dari hujan atau panas'},{word:'ANGKASA',hint:'Ruang luar di atas atmosfer'},{word:'BERLIAN',hint:'Batu permata paling keras'},{word:'CAHAYA',hint:'Membuat kita bisa melihat'},{word:'DANAU',hint:'Genangan air tawar di daratan'},{word:'EMBUN',hint:'Tetesan air di pagi hari'},{word:'FLAMINGO',hint:'Burung merah muda berkaki panjang'},{word:'GUNUNG',hint:'Bentang alam yang menjulang tinggi'},{word:'HUJAN',hint:'Air yang jatuh dari awan'},{word:'ILMUWAN',hint:'Peneliti dunia sains'},{word:'JERAPAH',hint:'Hewan dengan leher sangat panjang'},{word:'KARANG',hint:'Ekosistem bawah laut'},{word:'LUMBA_LUMBA',hint:'Mamalia laut yang cerdas'},{word:'MIKROSKOP',hint:'Melihat benda yang sangat kecil'},{word:'NUKLIR',hint:'Energi dari inti atom'},{word:'ORKESTRA',hint:'Kelompok musisi bermain bersama'},{word:'PIRAMIDA',hint:'Bangunan kuno berbentuk segitiga'},{word:'RAKSASA',hint:'Sesuatu berukuran sangat besar'},{word:'SATELIT',hint:'Benda buatan yang mengorbit bumi'},{word:'TSUNAMI',hint:'Gelombang laut raksasa akibat gempa'},{word:'VULKANIK',hint:'Berkaitan dengan gunung berapi'}];
+  const HINT_STYLE='font-size:1.1rem;font-weight:700;font-family:Rajdhani,sans-serif;font-style:normal;color:#00d4ff;line-height:1.5;background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);border-radius:10px;padding:8px 18px;display:inline-block;text-shadow:0 0 12px rgba(0,212,255,0.4);margin-bottom:20px;';
+  let round=[],curIdx=0,score=0,correct=0,timerInt=null,timeLeft=TIME,active=false,answered=false;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){if(s>getBest()){localStorage.setItem(SK,s);return true;}return false;}
+  function scramble(w){const l=w.replace(/_/g,' ').split('');let sh;let a=0;do{for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]];}sh=l.join('');a++;}while(sh===w.replace(/_/g,' ')&&a<20);return sh;}
+  function buildRound(){const a=[...WORD_BANK];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,TOTAL).map(w=>({...w,scrambled:scramble(w.word)}));}
+  function render(){round=buildRound();curIdx=0;score=0;correct=0;active=true;answered=false;
+    return `<div class="word-game"><div class="game-title">📝 WORD SCRAMBLE</div>
+    <div class="word-progress" id="wg-progress">${Array(TOTAL).fill(0).map((_,i)=>`<div class="progress-dot ${i===0?'current':''}" id="wdot-${i}"></div>`).join('')}</div>
+    <div class="word-timer-row"><div class="timer-bar-wrap"><div class="timer-bar" id="wg-timer-bar" style="width:100%;background:linear-gradient(90deg,var(--neon-purple),var(--neon-pink))"></div></div><div class="timer-txt" id="wg-timer">${TIME}</div></div>
+    <div class="scrambled-display" id="wg-scrambled"></div><div class="hint-text" id="wg-hint"></div><div class="word-feedback" id="wg-feedback"></div>
+    <div class="word-input-row"><input type="text" class="word-input" id="wg-input" placeholder="Ketik jawaban..." autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')WordGame.submit()"/><button class="word-submit-btn" onclick="WordGame.submit()">✓</button></div>
+    <button class="word-skip-btn" onclick="WordGame.skip()">⏭ SKIP</button>
+    <div class="word-stats-row"><div class="ws-box"><div class="ws-val" id="wg-score">0</div><div class="ws-lbl">SKOR</div></div><div class="ws-box"><div class="ws-val" id="wg-correct">0/${TOTAL}</div><div class="ws-lbl">BENAR</div></div><div class="ws-box"><div class="ws-val">${getBest()||'---'}</div><div class="ws-lbl">BEST</div></div></div></div>`;}
+  function init(){clearInterval(timerInt);document.getElementById('word-game-container').innerHTML=render();loadWord();document.getElementById('wg-input').focus();}
+  function loadWord(){if(curIdx>=TOTAL){endGame();return;}answered=false;timeLeft=TIME;const w=round[curIdx];const scramEl=document.getElementById('wg-scrambled'),hintEl=document.getElementById('wg-hint'),input=document.getElementById('wg-input'),fbEl=document.getElementById('wg-feedback');if(scramEl)scramEl.textContent=w.scrambled;if(hintEl){hintEl.textContent=`💡 ${w.hint}`;hintEl.style.cssText=HINT_STYLE;}if(input){input.value='';input.classList.remove('shake');}if(fbEl)fbEl.textContent='';startWordTimer();}
+  function startWordTimer(){clearInterval(timerInt);const start=Date.now();timerInt=setInterval(()=>{const elapsed=(Date.now()-start)/1000;timeLeft=Math.max(0,TIME-elapsed);const bar=document.getElementById('wg-timer-bar'),txt=document.getElementById('wg-timer');if(bar)bar.style.width=`${(timeLeft/TIME)*100}%`;if(txt)txt.textContent=Math.ceil(timeLeft);if(timeLeft<5&&bar)bar.style.background='var(--neon-pink)';if(timeLeft<=0){clearInterval(timerInt);if(!answered)timeOut();}},100);}
+  function submit(){if(answered||!active)return;const input=document.getElementById('wg-input');if(!input)return;const ans=input.value.trim().toUpperCase().replace(/\s+/g,'_');const correct_ans=round[curIdx].word;if(ans===correct_ans||ans===correct_ans.replace(/_/g,'')||ans===correct_ans.replace(/_/g,' ')){answered=true;clearInterval(timerInt);const pts=Math.round(10+timeLeft*6);score+=pts;correct++;updateDot(curIdx,'correct');showFeedback(`✅ BENAR! +${pts} poin`,'feedback-correct');sfxCorrect();const se=document.getElementById('wg-score'),ce=document.getElementById('wg-correct');if(se)se.textContent=score;if(ce)ce.textContent=`${correct}/${TOTAL}`;setTimeout(()=>nextWord(),1200);}else{input.classList.remove('shake');void input.offsetWidth;input.classList.add('shake');showFeedback('❌ Salah! Coba lagi...','feedback-too-big');sfxWrong();input.value='';}}
+  function skip(){if(answered||!active)return;answered=true;clearInterval(timerInt);const a=round[curIdx].word.replace(/_/g,' ');showFeedback(`⏭ Dilewati! Jawaban: ${a}`,'feedback-too-small');updateDot(curIdx,'wrong');setTimeout(()=>nextWord(),1200);}
+  function timeOut(){if(answered)return;answered=true;const a=round[curIdx].word.replace(/_/g,' ');showFeedback(`⏰ WAKTU! Jawaban: ${a}`,'feedback-lose');updateDot(curIdx,'wrong');setTimeout(()=>nextWord(),1300);}
+  function nextWord(){curIdx++;updateDot(curIdx,'current');loadWord();}
+  function updateDot(idx,cls){const d=document.getElementById(`wdot-${idx}`);if(d)d.className=`progress-dot ${cls}`;}
+  function showFeedback(msg,cls){const el=document.getElementById('wg-feedback');if(!el)return;el.className=`word-feedback ${cls||''}`;el.textContent=msg;}
+  function endGame(){clearInterval(timerInt);active=false;const isNew=saveBest(score);const acc=Math.round((correct/TOTAL)*100);let grade=acc===100?'💎 SEMPURNA!':acc>=80?'🏆 LUAR BIASA!':acc>=60?'⭐ BAGUS!':acc>=40?'👍 TERUS BERLATIH!':'😅 PERLU LATIHAN';
+    document.getElementById('word-game-container').innerHTML=`<div class="word-game" style="text-align:center"><div class="game-title">📝 WORD SCRAMBLE</div><div style="font-size:3rem;margin:16px 0">🏁</div><div style="font-family:var(--font-display);font-size:1.3rem;font-weight:900;color:var(--neon-purple);margin-bottom:8px">${grade}</div><div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6)">${score} PTS</div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.5rem;color:var(--neon-yellow);margin:8px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}<div style="display:flex;gap:16px;justify-content:center;margin:16px 0"><div class="ws-box"><div class="ws-val" style="color:var(--neon-green)">${correct}/${TOTAL}</div><div class="ws-lbl">BENAR</div></div><div class="ws-box"><div class="ws-val" style="color:var(--neon-purple)">${acc}%</div><div class="ws-lbl">AKURASI</div></div></div><button class="word-restart-btn" onclick="WordGame.init()">🔄 MAIN LAGI</button></div>`;
+    if(isNew){sfxWin();launchConfetti();}else sfxCorrect();onScoreUpdate('word');}
+  return {init,submit,skip};
+})();
+
+/* =========================================================
+   GAME 5: REACTION TIME
+   ========================================================= */
+const ReactionGame = (() => {
+  const SK='arcade_reaction_best'; const ROUNDS=5;
+  let state='idle',waitTimer=null,startTime=null,results=[],round=0;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(v){const p=getBest();if(!p||v<p){localStorage.setItem(SK,v);return true;}return false;}
+  function avg(arr){return arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0;}
+  function render(){const best=getBest();return `<div class="reaction-game"><div class="game-title game-title-shared" style="color:var(--neon-pink)">🎯 REACTION TIME</div>
+    <div class="reaction-arena waiting" id="reaction-arena" onclick="ReactionGame.handleClick()">
+      <div class="reaction-arena-emoji" id="react-emoji">👁️</div>
+      <div class="reaction-arena-text" id="react-text" style="color:var(--text-muted)">Klik MULAI untuk bermain</div>
+    </div>
+    <div class="reaction-results"><div class="reaction-box"><div class="reaction-val" id="react-round">0/${ROUNDS}</div><div class="reaction-lbl">RONDE</div></div><div class="reaction-box"><div class="reaction-val" id="react-last">---</div><div class="reaction-lbl">TERAKHIR</div></div><div class="reaction-box"><div class="reaction-val" id="react-avg">---</div><div class="reaction-lbl">RATA-RATA</div></div></div>
+    <div class="reaction-history" id="react-history"></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px;font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-muted)">🏅 BEST: <span style="color:var(--neon-pink)">${best?best+' ms':'---'}</span></div>
+    <button class="reaction-start-btn" id="react-start-btn" onclick="ReactionGame.startGame()">🎯 MULAI GAME!</button></div>`;}
+  function init(){state='idle';clearTimeout(waitTimer);results=[];round=0;document.getElementById('reaction-game-container').innerHTML=render();}
+  function startGame(){document.getElementById('react-start-btn').style.display='none';nextRound();}
+  function nextRound(){if(round>=ROUNDS){endGame();return;}state='waiting';setArena('waiting','⏳','Tunggu... jangan klik!','rgba(100,100,200,0.3)');const delay=1000+Math.random()*3000;waitTimer=setTimeout(()=>{state='ready';startTime=Date.now();setArena('ready','🟢','KLIK SEKARANG!','var(--neon-green)');sfxTick();},delay);}
+  function handleClick(){
+    if(state==='idle')return;
+    if(state==='waiting'){clearTimeout(waitTimer);state='idle';setArena('too-early','❌','SABAR WOI TUNGGU IJO!','var(--neon-pink)');sfxWrong();setTimeout(()=>nextRound(),1500);return;}
+    if(state==='ready'){const rt=Date.now()-startTime;results.push(rt);round++;state='idle';sfxCorrect();setArena('waiting','⚡',`${rt} ms!`,'rgba(0,255,157,0.1)');updateUI(rt);setTimeout(()=>nextRound(),1000);}
+  }
+  function setArena(cls,emoji,text,borderColor){const a=document.getElementById('reaction-arena'),em=document.getElementById('react-emoji'),tx=document.getElementById('react-text');if(a){a.className=`reaction-arena ${cls}`;if(borderColor)a.style.borderColor=borderColor;}if(em)em.textContent=emoji;if(tx)tx.textContent=text;}
+  function updateUI(rt){const roundEl=document.getElementById('react-round'),lastEl=document.getElementById('react-last'),avgEl=document.getElementById('react-avg'),histEl=document.getElementById('react-history');if(roundEl)roundEl.textContent=`${round}/${ROUNDS}`;if(lastEl)lastEl.textContent=rt+' ms';if(avgEl)avgEl.textContent=avg(results)+' ms';if(histEl)histEl.innerHTML=results.map(r=>`<span class="reaction-bubble">${r}ms</span>`).join('');}
+  function endGame(){const average=avg(results);const isNew=saveBest(average);let grade=average<500?'💎 SUPERHUMAN!':average<410?'🏆 AMAZING!':average<430?'⭐ BAGUS!':average<440?'👍 LUMAYAN!':'😅 SLOWHAND BANGETT!';
+    document.getElementById('reaction-game-container').innerHTML=`<div class="reaction-game" style="text-align:center"><div class="game-title game-title-shared" style="color:var(--neon-pink)">🎯 REACTION TIME</div><div style="font-size:3rem;margin:16px 0">⚡</div><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--neon-pink);margin-bottom:12px">${grade}</div><div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6)">${average} ms</div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);margin:8px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}<div class="reaction-history" style="justify-content:center;margin:12px 0">${results.map(r=>`<span class="reaction-bubble">${r}ms</span>`).join('')}</div><button class="reaction-start-btn" onclick="ReactionGame.init()">🔄 MAIN LAGI</button></div>`;
+    if(isNew){sfxWin();launchConfetti();}else sfxCorrect();onScoreUpdate('reaction');}
+  return {init,handleClick,startGame};
+})();
+
+/* =========================================================
+   GAME 6: MATH RUSH
+   ========================================================= */
+const MathGame = (() => {
+  const SK='arcade_math_best'; const DUR=60;
+  let score=0,streak=0,maxStreak=0,timerInt=null,startTime=null,active=false,answered=false,correct_ans=0;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){if(s>getBest()){localStorage.setItem(SK,s);return true;}return false;}
+  function makeQ(){
+    const diff=difficulties.math;
+    let a,b,op,ans;
+    if(diff==='easy'){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;op=['+','-'][Math.floor(Math.random()*2)];ans=op==='+'?a+b:a-b;if(ans<0){[a,b]=[b,a];ans=a-b;}}
+    else if(diff==='normal'){a=Math.floor(Math.random()*50)+1;b=Math.floor(Math.random()*12)+1;op=['+','-','×'][Math.floor(Math.random()*3)];ans=op==='+'?a+b:op==='-'?a-b:a*b;if(op==='-'&&ans<0){[a,b]=[b,a];ans=a-b;}}
+    else{a=Math.floor(Math.random()*99)+1;b=Math.floor(Math.random()*12)+2;op=['+','-','×','÷'][Math.floor(Math.random()*4)];if(op==='÷'){ans=Math.floor(Math.random()*12)+1;a=ans*b;}else{ans=op==='+'?a+b:op==='-'?a-b:a*b;if(op==='-'&&ans<0){[a,b]=[b,a];ans=a-b;}}}
+    const wrongs=new Set();while(wrongs.size<3){const w=ans+[-3,-2,-1,1,2,3][Math.floor(Math.random()*6)];if(w!==ans)wrongs.add(w);}
+    const opts=[ans,...wrongs].sort(()=>Math.random()-0.5);
+    return {q:`${a} ${op} ${b} = ?`,ans,opts};
+  }
+  function render(){const best=getBest();return `<div class="math-game"><div class="game-title game-title-shared" style="color:var(--neon-orange)">🧮 MATH RUSH</div>
+    <div style="text-align:center;margin-bottom:8px"><span class="diff-indicator diff-${difficulties.math}">${difficulties.math.toUpperCase()}</span></div>
+    <div class="math-timer-bar-wrap"><div class="math-timer-bar" id="math-timer-bar" style="width:100%"></div></div>
+    <div class="math-stats"><div class="math-stat-box"><div class="math-val" id="math-score">0</div><div class="math-lbl">SKOR</div></div><div class="math-stat-box"><div class="math-val" id="math-time">${DUR}</div><div class="math-lbl">DETIK</div></div><div class="math-stat-box"><div class="math-val" id="math-streak">0</div><div class="math-lbl">STREAK</div></div></div>
+    <div id="math-streak-badge" class="math-streak-badge" style="visibility:hidden">🔥 STREAK x1</div>
+    <div class="math-question" id="math-q" style="visibility:hidden">--</div>
+    <div class="math-options" id="math-opts"></div>
+    <button class="math-start-btn" id="math-start-btn" onclick="MathGame.startGame()">🧮 MULAI!</button>
+    <div style="text-align:center;font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-dim);margin-top:8px">🏅 BEST: ${best||'---'} pts</div></div>`;}
+  function init(){clearInterval(timerInt);active=false;score=0;streak=0;maxStreak=0;document.getElementById('math-game-container').innerHTML=render();}
+  function startGame(){document.getElementById('math-start-btn').style.display='none';document.getElementById('math-q').style.visibility='visible';active=true;startTime=Date.now();loadQ();
+    timerInt=setInterval(()=>{const elapsed=(Date.now()-startTime)/1000,left=Math.max(0,DUR-elapsed),bar=document.getElementById('math-timer-bar'),timeEl=document.getElementById('math-time');if(bar)bar.style.width=`${(left/DUR)*100}%`;if(timeEl)timeEl.textContent=Math.ceil(left);if(left<10&&bar)bar.style.background='var(--neon-pink)';if(left<=0){clearInterval(timerInt);endGame();}},50);}
+  function loadQ(){if(!active)return;answered=false;const q=makeQ();correct_ans=q.ans;const qEl=document.getElementById('math-q'),optsEl=document.getElementById('math-opts');if(qEl)qEl.textContent=q.q;if(optsEl)optsEl.innerHTML=q.opts.map(o=>`<button class="math-opt" onclick="MathGame.answer(${o},this)">${o}</button>`).join('');}
+  function answer(val,btn){if(!active||answered)return;answered=true;const opts=document.querySelectorAll('.math-opt');
+    if(val===correct_ans){score+=10+streak*2;streak++;maxStreak=Math.max(maxStreak,streak);sfxCorrect();btn.classList.add('correct');const sEl=document.getElementById('math-score'),stEl=document.getElementById('math-streak'),sb=document.getElementById('math-streak-badge');if(sEl)sEl.textContent=score;if(stEl)stEl.textContent=streak;if(sb){sb.style.visibility='visible';sb.textContent=`🔥 STREAK x${streak}`;sb.style.color=streak>=5?'var(--neon-pink)':streak>=3?'var(--neon-orange)':'var(--neon-yellow)';}}
+    else{streak=0;sfxWrong();btn.classList.add('wrong');opts.forEach(b=>{if(parseInt(b.textContent)===correct_ans)b.classList.add('correct');});const stEl=document.getElementById('math-streak');if(stEl)stEl.textContent=0;}
+    setTimeout(loadQ,600);}
+  function endGame(){active=false;const isNew=saveBest(score);let grade=score>=700?'💎 GENIUS!':score>=500?'🏆 PRO!':score>=300?'⭐ BAGUS!':score>=150?'👍 LUMAYAN!':'😅 LATIH LAGI!';
+    document.getElementById('math-game-container').innerHTML=`<div class="math-game" style="text-align:center"><div class="game-title game-title-shared" style="color:var(--neon-orange)">🧮 MATH RUSH</div><div style="font-size:3rem;margin:16px 0">🧮</div><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--neon-orange);margin-bottom:12px">${grade}</div><div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6)">${score} PTS</div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);margin:8px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}<div style="font-family:var(--font-display);font-size:0.9rem;color:var(--text-muted);margin:12px 0">Max Streak: <span style="color:var(--neon-orange)">${maxStreak}</span></div><button class="math-start-btn" onclick="MathGame.init()">🔄 MAIN LAGI</button></div>`;
+    if(isNew){sfxWin();launchConfetti();}else sfxCorrect();onScoreUpdate('math');}
+  return {init,startGame,answer};
+})();
+
+/* =========================================================
+   GAME 7: SNAKE
+   ========================================================= */
+const SnakeGame = (() => {
+  const SK='arcade_snake_best';
+  const GRID=20, CELL=16;
+  let snake=[],dir={x:1,y:0},nextDir={x:1,y:0},food=null,score=0,gameLoop=null,running=false,canvas,ctx;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){if(s>getBest()){localStorage.setItem(SK,s);return true;}return false;}
+  function rnd(n){return Math.floor(Math.random()*n);}
+  function placeFood(){let pos;do{pos={x:rnd(GRID),y:rnd(GRID)};}while(snake.some(s=>s.x===pos.x&&s.y===pos.y));food=pos;}
+  function render(){return `<div class="snake-game"><div class="game-title game-title-shared" style="color:var(--neon-green)">🐍 SNAKE GAME</div>
+    <div class="snake-info"><div class="snake-stat"><div class="snake-stat-val" id="snake-score">0</div><div class="snake-stat-lbl">SKOR</div></div><div class="snake-stat"><div class="snake-stat-val">${getBest()||'---'}</div><div class="snake-stat-lbl">BEST</div></div></div>
+    <canvas id="snake-canvas" width="${GRID*CELL}" height="${GRID*CELL}"></canvas>
+    <div class="snake-controls">
+      <div></div><button class="snake-btn" ontouchstart="snakeDir(0,-1)" onclick="snakeDir(0,-1)">▲</button><div></div>
+      <button class="snake-btn" ontouchstart="snakeDir(-1,0)" onclick="snakeDir(-1,0)">◀</button>
+      <button class="snake-btn" ontouchstart="snakeDir(0,0)" onclick="snakeDir(0,0)">⏸</button>
+      <button class="snake-btn" ontouchstart="snakeDir(1,0)" onclick="snakeDir(1,0)">▶</button>
+      <div></div><button class="snake-btn" ontouchstart="snakeDir(0,1)" onclick="snakeDir(0,1)">▼</button><div></div>
+    </div>
+    <button class="snake-start-btn" id="snake-start-btn" onclick="SnakeGame.start()">🐍 MULAI!</button></div>`;}
+  function init(){stop();document.getElementById('snake-game-container').innerHTML=render();canvas=document.getElementById('snake-canvas');ctx=canvas.getContext('2d');drawIdle();}
+  function drawIdle(){if(!ctx)return;ctx.fillStyle='#060810';ctx.fillRect(0,0,GRID*CELL,GRID*CELL);ctx.fillStyle='rgba(0,255,157,0.05)';for(let x=0;x<GRID;x++)for(let y=0;y<GRID;y++){ctx.fillRect(x*CELL,y*CELL,CELL-1,CELL-1);}ctx.fillStyle='rgba(0,255,157,0.6)';ctx.font='bold 14px monospace';ctx.textAlign='center';ctx.fillText('PRESS START',GRID*CELL/2,GRID*CELL/2);}
+  function start(){snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;running=true;placeFood();const btn=document.getElementById('snake-start-btn');if(btn)btn.style.display='none';if(gameLoop)clearInterval(gameLoop);gameLoop=setInterval(tick,120);}
+  function tick(){if(!running)return;dir=nextDir;const head={x:(snake[0].x+dir.x+GRID)%GRID,y:(snake[0].y+dir.y+GRID)%GRID};if(snake.some(s=>s.x===head.x&&s.y===head.y)){endGame();return;}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score++;sfxCorrect();placeFood();const sEl=document.getElementById('snake-score');if(sEl)sEl.textContent=score;}else{snake.pop();}draw();}
+  window.snakeDir=function(dx,dy){if(dx===0&&dy===0){running=!running;return;}if((dx!==0&&dir.x===0)||(dy!==0&&dir.y===0))nextDir={x:dx,y:dy};};
+  document.addEventListener('keydown',e=>{if(!running)return;const map={'ArrowUp':[0,-1],'ArrowDown':[0,1],'ArrowLeft':[-1,0],'ArrowRight':[1,0]};const d=map[e.key];if(d){e.preventDefault();window.snakeDir(d[0],d[1]);}});
+  function draw(){if(!ctx)return;ctx.fillStyle='#060810';ctx.fillRect(0,0,GRID*CELL,GRID*CELL);ctx.fillStyle='rgba(0,255,157,0.04)';for(let x=0;x<GRID;x++)for(let y=0;y<GRID;y++)ctx.fillRect(x*CELL,y*CELL,CELL-1,CELL-1);snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#00ff9d':`rgba(0,${180+Math.floor(70*(1-i/snake.length))},80,0.9)`;ctx.beginPath();ctx.roundRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2,3);ctx.fill();});if(food){ctx.font=`${CELL-2}px serif`;ctx.textAlign='left';ctx.fillText('🍎',food.x*CELL,food.y*CELL+CELL-2);}}
+  function endGame(){running=false;clearInterval(gameLoop);const isNew=saveBest(score);sfxGameOver();if(isNew)launchConfetti();
+    setTimeout(()=>{if(!ctx)return;ctx.fillStyle='rgba(0,0,0,0.8)';ctx.fillRect(0,0,GRID*CELL,GRID*CELL);ctx.fillStyle='#ff2d78';ctx.font='bold 16px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('GAME OVER',GRID*CELL/2,GRID*CELL/2-12);ctx.fillStyle='#ffe600';ctx.font='bold 12px Orbitron,sans-serif';ctx.fillText(`Score: ${score}`,GRID*CELL/2,GRID*CELL/2+12);const btn=document.getElementById('snake-start-btn');if(btn){btn.style.display='block';btn.textContent='🔄 MAIN LAGI';btn.onclick=()=>SnakeGame.start();}},200);onScoreUpdate('snake');}
+  function stop(){running=false;if(gameLoop)clearInterval(gameLoop);}
+  return {init,start,stop};
+})();
+
+/* =========================================================
+   GAME 8: WHACK-A-MOLE
+   ========================================================= */
+const MoleGame = (() => {
+  const SK='arcade_mole_best'; const DUR=30; const HOLES=9;
+  const EMOJIS=['🐹','🐭','🐿️','🦔','🐰'];
+  let score=0,timerInt=null,moleInt=null,active=false,activeMoles=new Set();
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){if(s>getBest()){localStorage.setItem(SK,s);return true;}return false;}
+  function render(){const best=getBest();return `<div class="mole-game"><div class="game-title game-title-shared" style="color:#ff9500">🐹 WHACK-A-MOLE</div>
+    <div class="mole-timer-bar-wrap"><div class="mole-timer-bar" id="mole-timer-bar" style="width:100%"></div></div>
+    <div class="mole-stats"><div class="mole-stat"><div class="mole-val" id="mole-score">0</div><div class="mole-lbl">SKOR</div></div><div class="mole-stat"><div class="mole-val" id="mole-time">${DUR}</div><div class="mole-lbl">DETIK</div></div><div class="mole-stat"><div class="mole-val">${best||'---'}</div><div class="mole-lbl">BEST</div></div></div>
+    <div class="mole-grid" id="mole-grid">${Array(HOLES).fill(0).map((_,i)=>`<div class="mole-hole" id="mole-${i}" onclick="MoleGame.whack(${i})"><span class="mole-emoji">🕳️</span></div>`).join('')}</div>
+    <button class="mole-start-btn" id="mole-start-btn" onclick="MoleGame.startGame()">🔨 MULAI!</button></div>`;}
+  function init(){clearInterval(timerInt);clearInterval(moleInt);active=false;score=0;activeMoles.clear();document.getElementById('mole-game-container').innerHTML=render();}
+  function startGame(){document.getElementById('mole-start-btn').style.display='none';active=true;const start=Date.now();moleInt=setInterval(spawnMole,600);timerInt=setInterval(()=>{const elapsed=(Date.now()-start)/1000,left=Math.max(0,DUR-elapsed),bar=document.getElementById('mole-timer-bar'),timeEl=document.getElementById('mole-time');if(bar)bar.style.width=`${(left/DUR)*100}%`;if(timeEl)timeEl.textContent=Math.ceil(left);if(left<=0){clearInterval(timerInt);clearInterval(moleInt);endGame();}},100);}
+  function spawnMole(){if(!active)return;const available=[...Array(HOLES).keys()].filter(i=>!activeMoles.has(i));if(available.length===0)return;const i=available[Math.floor(Math.random()*available.length)];const emoji=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];const hole=document.getElementById(`mole-${i}`);if(hole){hole.classList.add('active');hole.querySelector('.mole-emoji').textContent=emoji;activeMoles.add(i);setTimeout(()=>hideMole(i),900+Math.random()*600);}}
+  function hideMole(i){const hole=document.getElementById(`mole-${i}`);if(hole&&!hole.classList.contains('hit')){hole.classList.remove('active');hole.querySelector('.mole-emoji').textContent='🕳️';}activeMoles.delete(i);}
+  function whack(i){if(!active)return;const hole=document.getElementById(`mole-${i}`);if(!hole||!hole.classList.contains('active'))return;sfxMole();hole.classList.add('hit');setTimeout(()=>{hole.classList.remove('active','hit');hole.querySelector('.mole-emoji').textContent='🕳️';activeMoles.delete(i);},250);score++;const sEl=document.getElementById('mole-score');if(sEl)sEl.textContent=score;}
+  function endGame(){active=false;clearInterval(timerInt);clearInterval(moleInt);const isNew=saveBest(score);let grade=score>=25?'💎 MOLE HUNTER!':score>=20?'🏆 PRO WHACKER!':score>=15?'⭐ BAGUS!':score>=10?'👍 LUMAYAN!':'😅 LATIHAN LAGI!';
+    document.getElementById('mole-game-container').innerHTML=`<div class="mole-game" style="text-align:center"><div class="game-title game-title-shared" style="color:#ff9500">🐹 WHACK-A-MOLE</div><div style="font-size:3rem;margin:16px 0">🔨</div><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:#ff9500;margin-bottom:12px">${grade}</div><div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6)">${score} HITS</div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);margin:8px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}<button class="mole-start-btn" onclick="MoleGame.init()">🔄 MAIN LAGI</button></div>`;
+    if(isNew){sfxWin();launchConfetti();}else sfxCorrect();onScoreUpdate('mole');}
+  return {init,startGame,whack};
+})();
+
+/* =========================================================
+   GAME 9: COLOR MATCH (Stroop Effect)
+   ========================================================= */
+const ColorGame = (() => {
+  const SK='arcade_color_best'; const DUR=60;
+  const COLORS=[{name:'MERAH',hex:'#ff3333'},{name:'BIRU',hex:'#00d4ff'},{name:'HIJAU',hex:'#00ff9d'},{name:'KUNING',hex:'#ffe600'},{name:'UNGU',hex:'#b44fff'},{name:'ORANYE',hex:'#ff6b00'}];
+  let score=0,streak=0,timerInt=null,active=false,currentColor=null,correctIdx=-1;
+  function getBest(){return parseInt(localStorage.getItem(SK)||'0');}
+  function saveBest(s){if(s>getBest()){localStorage.setItem(SK,s);return true;}return false;}
+  function render(){const best=getBest();return `<div class="color-game"><div class="game-title game-title-shared" style="color:var(--neon-blue)">🎨 COLOR MATCH</div>
+    <div class="color-timer-bar-wrap"><div class="color-timer-bar" id="color-timer-bar" style="width:100%"></div></div>
+    <div class="color-stats"><div class="color-stat"><div class="color-stat-val" id="color-score">0</div><div class="color-stat-lbl">SKOR</div></div><div class="color-stat"><div class="color-stat-val" id="color-time">${DUR}</div><div class="color-stat-lbl">DETIK</div></div><div class="color-stat"><div class="color-stat-val" id="color-streak">0</div><div class="color-stat-lbl">STREAK</div></div></div>
+    <div class="color-instruction">Pilih WARNA TEKS (bukan artinya!) — efek Stroop!</div>
+    <div class="color-feedback" id="color-feedback"></div>
+    <div class="color-display" id="color-display">SIAP?</div>
+    <div class="color-options" id="color-opts"></div>
+    <div style="text-align:center;margin-bottom:8px"><button class="color-start-btn" id="color-start-btn" onclick="ColorGame.startGame()">🎨 MULAI!</button></div>
+    <div style="text-align:center;font-family:var(--font-pixel);font-size:0.4rem;color:var(--text-dim)">🏅 BEST: ${best||'---'} pts</div></div>`;}
+  function init(){clearInterval(timerInt);active=false;score=0;streak=0;document.getElementById('color-game-container').innerHTML=render();}
+  function startGame(){document.getElementById('color-start-btn').style.display='none';active=true;const start=Date.now();loadQ();timerInt=setInterval(()=>{const elapsed=(Date.now()-start)/1000,left=Math.max(0,DUR-elapsed),bar=document.getElementById('color-timer-bar'),timeEl=document.getElementById('color-time');if(bar)bar.style.width=`${(left/DUR)*100}%`;if(timeEl)timeEl.textContent=Math.ceil(left);if(left<10&&bar)bar.style.background='var(--neon-pink)';if(left<=0){clearInterval(timerInt);endGame();}},50);}
+  function loadQ(){if(!active)return;const textColor=COLORS[Math.floor(Math.random()*COLORS.length)];let displayColor=COLORS[Math.floor(Math.random()*COLORS.length)];if(Math.random()>0.3){while(displayColor===textColor)displayColor=COLORS[Math.floor(Math.random()*COLORS.length)];}else{displayColor=textColor;}
+    currentColor=textColor;correctIdx=COLORS.indexOf(textColor);
+    const disp=document.getElementById('color-display');if(disp){disp.textContent=displayColor.name;disp.style.color=textColor.hex;disp.style.borderColor=textColor.hex+'40';}
+    const opts=shuffleArr([...COLORS]).slice(0,4);if(!opts.some(c=>c===textColor))opts[Math.floor(Math.random()*4)]=textColor;
+    const optsEl=document.getElementById('color-opts');if(optsEl)optsEl.innerHTML=opts.map(c=>`<button class="color-opt" style="background:${c.hex};border-color:${c.hex}" onclick="ColorGame.answer('${c.name}')">${c.name}</button>`).join('');}
+  function shuffleArr(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function answer(name){if(!active)return;const fb=document.getElementById('color-feedback');if(name===currentColor.name){score+=10+streak;streak++;sfxCorrect();if(fb){fb.textContent='✅ BENAR!';fb.style.color='var(--neon-green)';}}else{streak=0;sfxWrong();if(fb){fb.textContent='❌ SALAH!';fb.style.color='var(--neon-pink)';}}const se=document.getElementById('color-score'),ste=document.getElementById('color-streak');if(se)se.textContent=score;if(ste)ste.textContent=streak;setTimeout(loadQ,300);}
+  function endGame(){active=false;const isNew=saveBest(score);let grade=score>=600?'💎 STROOP MASTER!':score>=400?'🏆 AMAZING!':score>=250?'⭐ BAGUS!':score>=100?'👍 LUMAYAN!':'😅 LATIHAN LAGI!';
+    document.getElementById('color-game-container').innerHTML=`<div class="color-game" style="text-align:center"><div class="game-title game-title-shared" style="color:var(--neon-blue)">🎨 COLOR MATCH</div><div style="font-size:3rem;margin:16px 0">🎨</div><div style="font-family:var(--font-display);font-size:1.2rem;font-weight:900;color:var(--neon-blue);margin-bottom:12px">${grade}</div><div style="font-family:var(--font-display);font-size:2.5rem;font-weight:900;color:var(--neon-yellow);text-shadow:0 0 30px rgba(255,230,0,0.6)">${score} PTS</div>${isNew?'<div style="font-family:var(--font-pixel);font-size:0.45rem;color:var(--neon-yellow);margin:8px 0;letter-spacing:2px">⭐ NEW BEST! ⭐</div>':''}<button class="color-start-btn" onclick="ColorGame.init()">🔄 MAIN LAGI</button></div>`;
+    if(isNew){sfxWin();launchConfetti();}else sfxCorrect();onScoreUpdate('color');}
+  return {init,startGame,answer};
+})();
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  initUsername();
+  loadSavedScores();
+  renderAchievements();
+  animateCards();
+  initDailyChallenge();
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='none';observer.unobserve(e.target);} });
+  }, {threshold:0.1});
+  document.querySelectorAll('.section-header,.leaderboard-section,.achievements-section,.daily-section').forEach(el => {
+    el.style.opacity='0'; el.style.transform='translateY(30px)'; el.style.transition='opacity 0.6s ease,transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  console.log('%c👾 PIXEL ARCADE — ENHANCED EDITION','color:#00d4ff;font-size:24px;font-weight:bold;');
+  console.log('%c14 Games | Achievements | Daily Challenge | Sound FX | Confetti','color:#6b7aab;font-size:12px;');
+  DinoGame.updateLeaderboard();
+});
+</script>
+<script src="js/game-dino.js"></script>
+<script src="game-sudoku.js"></script>
+<script src="game-tetris.js"></script>
+<script src="game-typing.js"></script>
+<script src="game-simon.js"></script>
+<script src="enhancements.js"></script>
+
+<!-- ═══════════════════════════════════════
+     PWA — Service Worker & Install Prompt
+════════════════════════════════════════ -->
+<style>
+/* Install banner */
+#pwa-install-banner {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  z-index: 9997;
+  background: linear-gradient(135deg, rgba(8,8,20,0.97), rgba(13,13,26,0.97));
+  border: 1px solid rgba(0,212,255,0.35);
+  border-radius: 16px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 8px 40px rgba(0,212,255,0.2), 0 0 0 1px rgba(0,212,255,0.1);
+  backdrop-filter: blur(20px);
+  max-width: 360px;
+  width: calc(100vw - 48px);
+  transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease;
+  opacity: 0;
+}
+#pwa-install-banner.visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+#pwa-install-banner.hiding {
+  transform: translateX(-50%) translateY(120px);
+  opacity: 0;
+}
+.pwa-banner-icon { font-size: 2.2rem; flex-shrink: 0; }
+.pwa-banner-text { flex: 1; }
+.pwa-banner-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--neon-blue);
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.pwa-banner-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.pwa-banner-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+#pwa-install-btn {
+  background: linear-gradient(135deg, var(--neon-blue), rgba(0,212,255,0.7));
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  color: #000;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+#pwa-install-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,212,255,0.5); }
+#pwa-dismiss-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  padding: 6px 14px;
+  color: var(--text-dim);
+  font-family: var(--font-pixel);
+  font-size: 0.32rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+#pwa-dismiss-btn:hover { border-color: rgba(255,45,120,0.3); color: var(--neon-pink); }
+
+/* Offline toast */
+#pwa-offline-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  z-index: 9998;
+  background: rgba(255,107,0,0.15);
+  border: 1px solid rgba(255,107,0,0.4);
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-family: var(--font-pixel);
+  font-size: 0.4rem;
+  color: var(--neon-orange);
+  letter-spacing: 1px;
+  transition: transform 0.4s ease;
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+#pwa-offline-toast.visible { transform: translateX(-50%) translateY(0); }
+
+/* Update toast */
+#pwa-update-toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 9998;
+  background: linear-gradient(135deg, rgba(0,255,157,0.12), rgba(0,255,157,0.05));
+  border: 1px solid rgba(0,255,157,0.3);
+  border-radius: 10px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(200px);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  backdrop-filter: blur(8px);
+  max-width: 280px;
+}
+#pwa-update-toast.visible { transform: translateX(0); }
+.pwa-update-text {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  color: var(--neon-green);
+}
+#pwa-update-btn {
+  background: var(--neon-green);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #000;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 0.65rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Installed indicator in header */
+#pwa-installed-badge {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0,255,157,0.08);
+  border: 1px solid rgba(0,255,157,0.2);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-family: var(--font-pixel);
+  font-size: 0.35rem;
+  color: var(--neon-green);
+  letter-spacing: 1px;
+}
+</style>
+
+<!-- Install Banner -->
+<div id="pwa-install-banner" role="dialog" aria-label="Install Pixel Ardcade">
+  <div class="pwa-banner-icon">👾</div>
+  <div class="pwa-banner-text">
+    <div class="pwa-banner-title">INSTALL PIXEL ARDCADE</div>
+    <div class="pwa-banner-sub">Main offline & akses cepat dari home screen!</div>
+  </div>
+  <div class="pwa-banner-actions">
+    <button id="pwa-install-btn">📲 INSTALL</button>
+    <button id="pwa-dismiss-btn">NANTI AJA</button>
+  </div>
+</div>
+
+<!-- Offline Toast -->
+<div id="pwa-offline-toast">📡 OFFLINE MODE — skor tetap tersimpan!</div>
+
+<!-- Update Toast -->
+<div id="pwa-update-toast">
+  <span class="pwa-update-text">🆕 Update tersedia!</span>
+  <button id="pwa-update-btn" onclick="pwaApplyUpdate()">REFRESH</button>
+</div>
+
+<script>
+/* =========================================================
+   PWA — Service Worker Registration & Install Prompt
+   ========================================================= */
+(function () {
+  'use strict';
+
+  let deferredPrompt = null;
+  let swRegistration = null;
+
+  /* ── Register Service Worker ── */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          swRegistration = reg;
+          console.log('[PWA] Service Worker registered, scope:', reg.scope);
+
+          // Check for waiting SW (update available)
+          if (reg.waiting) showUpdateToast(reg.waiting);
+
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateToast(newWorker);
+              }
+            });
+          });
+        })
+        .catch(err => console.warn('[PWA] SW registration failed:', err));
+
+      // Listen for controller change (after update applied)
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        window.location.reload();
+      });
+    });
+  }
+
+  /* ── Install Prompt (beforeinstallprompt) ── */
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    // Don't show if already dismissed in this session
+    if (sessionStorage.getItem('pwa_dismissed')) return;
+    // Don't show if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) return;
+
+    // Show banner after 8 seconds (user has had time to explore)
+    setTimeout(() => showInstallBanner(), 8000);
+  });
+
+  /* ── Already installed? ── */
+  window.addEventListener('appinstalled', () => {
+    console.log('[PWA] App installed!');
+    hideInstallBanner();
+    deferredPrompt = null;
+    showInstalledBadge();
+    // Show a quick toast
+    showAchievementToast && showAchievementToast({
+      icon: '📲',
+      name: 'App Terinstall!',
+      id: 'pwa_installed'
+    });
+  });
+
+  /* ── Detect standalone mode on load ── */
+  if (window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone === true) {
+    document.addEventListener('DOMContentLoaded', showInstalledBadge);
+  }
+
+  /* ── Online / Offline status ── */
+  function updateOnlineStatus() {
+    const toast = document.getElementById('pwa-offline-toast');
+    if (!toast) return;
+    if (!navigator.onLine) {
+      toast.classList.add('visible');
+    } else {
+      toast.classList.remove('visible');
+    }
+  }
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  // Check on load
+  document.addEventListener('DOMContentLoaded', updateOnlineStatus);
+
+  /* ── Banner logic ── */
+  function showInstallBanner() {
+    const banner = document.getElementById('pwa-install-banner');
+    if (!banner || !deferredPrompt) return;
+    banner.classList.add('visible');
+  }
+
+  function hideInstallBanner() {
+    const banner = document.getElementById('pwa-install-banner');
+    if (!banner) return;
+    banner.classList.add('hiding');
+    setTimeout(() => {
+      banner.classList.remove('visible', 'hiding');
+    }, 500);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const installBtn = document.getElementById('pwa-install-btn');
+    const dismissBtn = document.getElementById('pwa-dismiss-btn');
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        hideInstallBanner();
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        console.log('[PWA] Install outcome:', outcome);
+        deferredPrompt = null;
+      });
+    }
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        hideInstallBanner();
+        sessionStorage.setItem('pwa_dismissed', '1');
+      });
+    }
+  });
+
+  /* ── Update toast logic ── */
+  function showUpdateToast(worker) {
+    const toast = document.getElementById('pwa-update-toast');
+    if (!toast) return;
+    toast._worker = worker;
+    setTimeout(() => toast.classList.add('visible'), 2000);
+  }
+
+  window.pwaApplyUpdate = function () {
+    const toast = document.getElementById('pwa-update-toast');
+    if (!toast) return;
+    const worker = toast._worker;
+    if (worker) {
+      worker.postMessage({ type: 'SKIP_WAITING' });
+    }
+    toast.classList.remove('visible');
+  };
+
+  /* ── Installed badge in header ── */
+  function showInstalledBadge() {
+    // Inject badge into header-right if not already there
+    const headerRight = document.querySelector('.header-right');
+    if (!headerRight) return;
+    let badge = document.getElementById('pwa-installed-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'pwa-installed-badge';
+      badge.innerHTML = '✅ INSTALLED';
+      badge.style.cssText = `
+        display:flex;align-items:center;gap:6px;
+        background:rgba(0,255,157,0.08);border:1px solid rgba(0,255,157,0.2);
+        border-radius:8px;padding:6px 10px;
+        font-family:var(--font-pixel);font-size:0.35rem;
+        color:var(--neon-green);letter-spacing:1px;
+      `;
+      headerRight.prepend(badge);
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
